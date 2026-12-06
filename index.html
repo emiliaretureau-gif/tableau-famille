@@ -226,6 +226,7 @@ dialog h2{font-size:1.25em}
 <li><b>Suivi</b> : les tâches sans date fixe, avec un rappel discret.</li>
 <li><b>Paramétrage</b> (administrateurs) : tâches, pièces, famille, récompenses.</li>
 <li><b>Cet appareil</b> : on choisit qui l’utilise en haut de page. Les tâches cochées comptent alors pour cette personne. Sur la tablette partagée, l’appli demande « qui l’a fait ? » à chaque fois.</li>
+<li>Quand un appareil a choisi sa personne (« Cet appareil »), il ne montre que Global, Challenge, Suivi, Règles et l’onglet de cette personne. En mode parent et sur la tablette partagée, tous les onglets restent visibles.</li>
 <li>Tout le monde peut cocher les tâches et gérer la liste de courses. Seuls les administrateurs modifient les repas, les tâches, les pièces, la famille et les récompenses.</li>
 </ul></details>
 
@@ -970,9 +971,10 @@ const peopleNames=()=>S.people.filter(p=>capOf(p)>0).map(p=>p.name);
 const renderTabs=()=>{
  const nav=$('tabs');nav.textContent='';
  const names=peopleNames();
+ const vis=n=>admin||!ME||!names.includes(ME)||n===ME;
  if((TAB==='__p'||TAB==='__k')&&!admin)TAB='';
- if(TAB&&TAB!=='__c'&&TAB!=='__p'&&TAB!=='__s'&&TAB!=='__r'&&TAB!=='__k'&&S.people.length&&!names.includes(TAB))TAB='';
- [['','Global'],['__c','🏆 Challenge'],['__s','🌿 Suivi'],...names.map(n=>[n,n]),['__r','📖 Règles'],...(admin?[['__k','🛡️ Contrôle'+(ctrlFlags().length?' ⚠️':'')],['__p','⚙️ Paramétrage']]:[])].forEach(([v,l])=>nav.append(h('button',{type:'button','aria-selected':String(v===TAB),textContent:v&&v!=='__c'&&v!=='__p'&&v!=='__s'&&v!=='__r'&&v!=='__k'?pLab(v):l,style:v&&v!=='__c'&&v!=='__p'&&v!=='__s'&&v!=='__r'&&v!=='__k'?'--tc:'+color(v):'',onclick:()=>{TAB=v;try{localStorage.setItem('tab',v)}catch(e){}renderTabs();renderPerson()}})));
+ if(TAB&&TAB!=='__c'&&TAB!=='__p'&&TAB!=='__s'&&TAB!=='__r'&&TAB!=='__k'&&S.people.length&&(!names.includes(TAB)||!vis(TAB)))TAB='';
+ [['','Global'],['__c','🏆 Challenge'],['__s','🌿 Suivi'],...names.filter(vis).map(n=>[n,n]),['__r','📖 Règles'],...(admin?[['__k','🛡️ Contrôle'+(ctrlFlags().length?' ⚠️':'')],['__p','⚙️ Paramétrage']]:[])].forEach(([v,l])=>nav.append(h('button',{type:'button','aria-selected':String(v===TAB),textContent:v&&v!=='__c'&&v!=='__p'&&v!=='__s'&&v!=='__r'&&v!=='__k'?pLab(v):l,style:v&&v!=='__c'&&v!=='__p'&&v!=='__s'&&v!=='__r'&&v!=='__k'?'--tc:'+color(v):'',onclick:()=>{TAB=v;try{localStorage.setItem('tab',v)}catch(e){}renderTabs();renderPerson()}})));
  const isC=TAB==='__c',isP=TAB==='__p',isS=TAB==='__s',isR=TAB==='__r',isK=TAB==='__k'&&admin,on=!!TAB&&!isC&&!isP&&!isS&&!isR&&!isK&&names.includes(TAB);
  $('rulesTab').hidden=!isR;$('ctrlTab').hidden=!isK;$('global').hidden=on||isC||isP||isS||isR||isK;$('person').hidden=!on;$('challenge').hidden=!isC;$('settings').hidden=!isP;$('trackTab').hidden=!isS;
  renderMe();renderChallenge();renderBonus();renderCtrl();
@@ -1197,7 +1199,7 @@ const renderMe=()=>{
  if(kk!==meKey){meKey=kk;sel.textContent='';sel.append(h('option',{value:'',textContent:'Tablette partagée (je choisis à chaque fois)'}),...names.map(n=>h('option',{value:n,textContent:pLab(n)})))}
  sel.value=names.includes(ME)?ME:'';
 };
-$('meSel').addEventListener('change',e=>{ME=e.target.value;try{localStorage.setItem('me',ME)}catch(x){}toast(ME?'Dans l’onglet Global, les tâches cochées sur cet appareil comptent pour '+ME+'.':'Cet appareil demandera qui a fait la tâche.')});
+$('meSel').addEventListener('change',e=>{ME=e.target.value;try{localStorage.setItem('me',ME)}catch(x){}if(ME&&!admin){TAB=ME;try{localStorage.setItem('tab',TAB)}catch(x){}}renderTabs();toast(ME?'Dans l’onglet Global, les tâches cochées sur cet appareil comptent pour '+ME+'.':'Cet appareil demandera qui a fait la tâche.')});
 
 const CH={mode:'week',off:0};try{CH.mode=localStorage.getItem('chMode')||'week'}catch(e){}
 const pFmt=(d,o)=>d.toLocaleDateString('fr-FR',o);
