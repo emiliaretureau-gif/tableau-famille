@@ -1,12 +1,11 @@
-// À REMPLIR : copie ici la configuration donnée par Firebase (étape 4 du guide).
 window.APP_CONFIG={
-  parentPin:"1234", // CHANGE ce code parent (chiffres ou lettres). Il ouvre le paramétrage.
+  parentPin:"482915",
   firebase:{
-    apiKey:"COLLE_ICI",
-    authDomain:"COLLE_ICI",
-    projectId:"COLLE_ICI",
-    storageBucket:"COLLE_ICI",
-    messagingSenderId:"COLLE_ICI",
-    appId:"COLLE_ICI"
+    apiKey:"AIzaSyCbthzCb_DMQfD4sEZzX3hAU2ezDDBSq9I",
+    authDomain:"family-820e1.firebaseapp.com",
+    projectId:"family-820e1",
+    storageBucket:"family-820e1.firebasestorage.app",
+    messagingSenderId:"610912756771",
+    appId:"1:610912756771:web:1ffe2f09df4f0b89763d96"
   }
 };
