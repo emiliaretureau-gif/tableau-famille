@@ -1,5 +1,6 @@
+// Configuration Firebase du tableau de la famille.
 window.APP_CONFIG={
-  parentPin:"482915",
+  parentPin:"482915", // code parent : change-le si tu veux (chiffres ou lettres)
   firebase:{
     apiKey:"AIzaSyCbthzCb_DMQfD4sEZzX3hAU2ezDDBSq9I",
     authDomain:"family-820e1.firebaseapp.com",
