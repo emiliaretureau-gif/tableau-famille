@@ -966,7 +966,13 @@ const nextGoal=v=>v>=150?null:v>=125?150:v>=110?125:v>=100?110:100;
 const goalTxt=v=>{const t=tierOf(v),nx=nextGoal(v);return (nx?(nx===100?'Objectif : 100 % pour éviter le malus':'Prochain bonus : '+nx+' %'):'Bonus maximum atteint')+' · '+(t[2]==='ok'?'objectif atteint, ni bonus ni malus':t[2]==='bonus'?'palier bonus '+t[1]:'pour l’instant sous 100 % (malus : '+t[1]+')')};
 const barScale=v=>Math.max(0,Math.min(150,v))/150*100;
 const mkBar=(v,label)=>{const bar=h('div',{class:'wbar',role:'img','aria-label':label},h('i',{style:'width:'+barScale(v)+'%'}));[60,80,110,125].forEach(m=>bar.append(h('span',{class:'wmark',style:'left:'+barScale(m)+'%'})));bar.append(h('span',{class:'wmark goal',style:'left:'+barScale(100)+'%'}));return bar};
-const rewardTxt=(n,t)=>{const r=S.rewards[n];return r&&r[t]?r[t]:''};
+const REW0={
+ Nolann:{b1:"+30 min de temps d'écran la semaine d'après",b2:"+45 min de temps d'écran et +2,50 € d'argent de poche la semaine d'après",b3:"+60 min de temps d'écran et +5 € d'argent de poche la semaine d'après",m1:"-30 min de temps d'écran la semaine d'après",m2:"-45 min de temps d'écran la semaine d'après",m3:"-60 min de temps d'écran la semaine d'après"},
+ Lhasa:{b1:"+2,50 € d'argent de poche la semaine d'après",b2:"+5 € d'argent de poche la semaine d'après",b3:"Tu choisis un repas plaisir la semaine d'après",m1:"Téléphone posé à 21h30 le week-end la semaine d'après",m2:"Téléphone posé à 20h en semaine la semaine d'après",m3:"Téléphone posé à 19h en semaine la semaine d'après"},
+ Nell:{b1:"+2,50 € d'argent de poche la semaine d'après",b2:"+5 € d'argent de poche la semaine d'après",b3:"+7,50 € d'argent de poche la semaine d'après",m1:"-2,50 € d'argent de poche la semaine d'après",m2:"-5 € d'argent de poche la semaine d'après",m3:"-7,50 € d'argent de poche la semaine d'après"}
+};
+const rewOf=n=>({...(REW0[n]||{}),...(S.rewards[n]||{})});
+const rewardTxt=(n,t)=>{const r=rewOf(n);return r&&r[t]?r[t]:''};
 const bilanOf=n=>{
  for(const s of [-1,-2]){
   if(!kidWeek(n,s))continue;const st=wkStat(n,s);if(!(st.pl>0)||st.a<LATE_FROM)continue;
@@ -1033,13 +1039,25 @@ const renderBilList=()=>{
    d.ty==='ok'||d.pardoned?'':h('span',{class:'day',textContent:(d.txt||'à définir')+' · '+fdr(d.from,d.to)}),
    d.ty==='ok'||d.pardoned?'':(admin?h('label',{class:'opt'},h('input',{type:'checkbox',checked:!!d.done,onchange:ev=>bilToggle(d.id,ev.target.checked)}),' Appliqué'):h('span',{class:'day',textContent:d.done?'✅ appliqué':'⏳ en attente'})))))});
 };
+const LADDER=[['b3',150,'🎁 Bonus 3 · 150 %'],['b2',125,'🎁 Bonus 2 · 125 %'],['b1',110,'🎁 Bonus 1 · 110 %'],['ok',100,'✅ Objectif · 100 %'],['m1',80,'⚠️ Malus 1 · sous 100 %'],['m2',60,'⚠️ Malus 2 · sous 80 %'],['m3',0,'⚠️ Malus 3 · sous 60 %']];
+const ladder=(n,st)=>{
+ const cur=tierOf(st.pct)[0],box=h('div',{class:'ladder'});
+ LADDER.forEach(([key,thr,lab])=>{
+  const up=thr>=100,need=Math.max(0,Math.ceil(st.base*thr/100)-st.ea),txt=key==='ok'?'ni bonus ni malus':rewardTxt(n,key)||'à définir';
+  const status=key===cur?'◀ tu es ici':up?(need===0?'✅ atteint':'encore '+need+' pt'+(need>1?'s':'')):'';
+  box.append(h('div',{class:'row'+(key===cur?' bilan':''),style:'font-size:.92em;align-items:flex-start;flex-wrap:nowrap'},h('div',{style:'flex:1;min-width:0'},h('b',{textContent:lab,style:'display:block'}),h('span',{class:'day',textContent:txt,style:'display:block'})),h('span',{class:'day',style:'white-space:nowrap;flex:none',textContent:status})));
+ });
+ return box;
+};
 const renderKids=()=>{renderBilList();
  const b=$('chKidsBody'),ks=peopleNames().filter(isKid);b.textContent='';
  $('chKids').hidden=!ks.length;
  ks.forEach(n=>{const st=kidWeek(n,0)?wkStat(n,0):null,bl=bilanOf(n);
   b.append(h('div',{class:'row'},chip(n),h('span',{class:'t',textContent:'🔥 '+flameOf(n)+' j'}),
    h('span',{class:'day',textContent:st&&st.pl>0?'cette semaine '+st.pct+' %':'semaine sans enfants'}),
-   bl?h('span',{class:'day',textContent:'dernier bilan '+bl.pct+' % → '+(bl.pardoned?'malus annulé':bl.tier[2]==='ok'?'objectif atteint':(bl.tier[2]==='bonus'?'bonus ':'malus ')+bl.tier[1])}):''))});
+   bl?h('span',{class:'day',textContent:'dernier bilan '+bl.pct+' % → '+(bl.pardoned?'malus annulé':bl.tier[2]==='ok'?'objectif atteint':(bl.tier[2]==='bonus'?'bonus ':'malus ')+bl.tier[1])}):''));
+  if(st&&st.pl>0){const d=h('details',{open:true,style:'margin:0 0 12px 8px'},h('summary',{style:'cursor:pointer',textContent:'Avancement : '+st.ea+' / '+st.base+' pts ('+st.pct+' %)'}),mkBar(st.pct,n+' : '+st.pct+' % de l’objectif'),ladder(n,st));b.append(d)}
+ });
 };
 const renderRewards=()=>{
  const b=$('rewBody');if(!b||b.contains(document.activeElement))return;b.textContent='';
@@ -1048,8 +1066,8 @@ const renderRewards=()=>{
  const ks=S.people.filter(q=>q.role==='ado');
  if(!ks.length)b.append(h('p',{class:'empty',textContent:'Aucun enfant dans la famille.'}));
  ks.forEach(q=>{
-  const r=S.rewards[q.name]||{};
-  const f=(key,lab)=>{const inp=h('input',{type:'text',value:r[key]||'',placeholder:'à définir','aria-label':lab+' pour '+q.name,style:'width:100%',onchange:ev=>wrap(()=>{const cur=S.rewards[q.name]||{};const d={...cur,kind:'reward',person:q.name,[key]:ev.target.value.trim()};S.rewards[q.name]=d;return col('config').doc('reward_'+slug(q.name)).set(d)})});return h('label',{class:'opt',style:'display:block'},lab,inp)};
+  const r=rewOf(q.name);
+  const f=(key,lab)=>{const inp=h('input',{type:'text',value:r[key]||'',placeholder:'à définir','aria-label':lab+' pour '+q.name,style:'width:100%',onchange:ev=>wrap(()=>{const cur=rewOf(q.name);const d={...cur,kind:'reward',person:q.name,[key]:ev.target.value.trim()};S.rewards[q.name]=d;return col('config').doc('reward_'+slug(q.name)).set(d)})});return h('label',{class:'opt',style:'display:block'},lab,inp)};
   b.append(h('fieldset',{},h('legend',{},chip(q.name)),f('b3','🎁 Bonus 3 : 150 % et plus'),f('b2','🎁 Bonus 2 : 125 % à 149 %'),f('b1','🎁 Bonus 1 : 110 % à 124 %'),h('p',{class:'day',textContent:'100 % à 109 % : objectif atteint, ni bonus ni malus.'}),f('m1','⚠️ Malus 1 : 80 % à 99 %'),f('m2','⚠️ Malus 2 : 60 % à 79 %'),f('m3','⚠️ Malus 3 : moins de 60 %')));
  });
 };
