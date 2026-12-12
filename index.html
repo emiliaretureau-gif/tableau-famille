@@ -80,7 +80,7 @@ fieldset span{display:flex;flex-wrap:wrap;gap:4px 14px}
 #tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--tc,var(--ink))}
 #person{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 #bonus,#pBonus{--c:var(--a2)}#track,#trackFull{--c:var(--a3)}
-#track summary{cursor:pointer;font-weight:700;font-size:1.25em;padding:2px 0}#track details[open] summary{margin-bottom:6px}#pChores{--c:var(--a3)}#pEvents{--c:var(--a4)}
+#track summary{cursor:pointer;font-weight:700;font-size:1.25em;padding:2px 0}#track details[open] summary{margin-bottom:6px}#histG summary,#pHist summary{cursor:pointer;font-weight:700;font-size:1.25em;padding:2px 0}.mini[aria-pressed=true]{font-weight:700;border-color:currentColor}.hday{border-top:1px solid var(--line);padding:4px 0}.hday summary{cursor:pointer;font-size:1em!important;font-weight:600!important;padding:4px 0!important}.hday .row{font-size:.92em}.hnone{opacity:.65}#pChores{--c:var(--a3)}#pEvents{--c:var(--a4)}
 #person .row{padding:12px 0}
 #person .row input[type=checkbox]{width:1.7em;height:1.7em}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 0;font-weight:600;border-bottom:2px solid var(--line);padding-bottom:4px}
@@ -154,6 +154,7 @@ dialog h2{font-size:1.25em}
 <section id="track" hidden><details id="trackDet"><summary id="trackSum"></summary><p class="day">Rien d’obligatoire. Si tu as de l’énergie, pense à l’une d’elles.</p><div id="trackBody"></div></details></section>
 <section id="sugg"><h2 id="suggTitle">💡 Proposer une tâche bonus</h2><p class="day">Une idée de petite tâche en plus ? Propose-la ici. Un parent la valide et fixe ses points.</p><div id="suggForm"></div><div id="suggBody"></div></section>
 <section id="gKids" hidden><h2>🔥 Paliers de la semaine</h2><div id="gKidsBody"></div></section>
+<section id="histG" style="grid-column:1/-1"><details id="histGDet"><summary>📅 Historique par jour</summary><div id="histGBody"></div></details></section>
 <section id="absSec"><h2>🤒 Absences imprévues</h2><p class="day">Maladie, déplacement, pas à la maison : la personne ne reçoit plus de tâches sur ces jours (à partir d’aujourd’hui).</p><div id="absBody"></div><form id="absForm" hidden></form></section>
 </main>
 <main id="settings" hidden>
@@ -201,6 +202,7 @@ dialog h2{font-size:1.25em}
 <section id="pSugg"><h2>💡 Proposer une tâche bonus</h2><p class="day">Une idée de petite tâche en plus ? Propose-la ici. Un parent la valide et fixe ses points.</p><div id="pSuggForm"></div><div id="pSuggBody"></div></section>
 <section id="pChores"><h2 id="pTitle"></h2><p id="pSub" class="day"></p><div class="bar" id="pBar" hidden><i></i></div><div id="pBody"></div></section>
 <section id="pBonus" hidden><h2>⭐ Tâches bonus</h2><p class="day">Si tu en fais une, tu gagnes des points en plus. Tu as fait autre chose (le sol était sale, etc.) ? Choisis la tâche dans la liste : elle compte en bonus et ne change pas le planning.</p><div id="pBonusBody"></div></section>
+<section id="pHist"><details id="pHistDet"><summary>📅 Mon historique par jour</summary><div id="pHistBody"></div></details></section>
 <section id="pEvents"><h2>Mes rappels</h2><div id="pEvBody"></div></section>
 </main>
 <main id="trackTab" hidden>
@@ -254,7 +256,7 @@ dialog h2{font-size:1.25em}
 <li><b>Contrôle parental</b> (administrateurs) : l’onglet 🛡️ Contrôle compte, par personne et sur 4 semaines, les tâches notées « pas nécessaire ». Au-delà du seuil réglable (20 % par défaut, au moins 2 tâches), une alerte apparaît dans l’onglet Global et un ⚠️ sur l’onglet. Chaque ligne indique qui l’a notée et peut être annulée.</li>
 <li><b>Tâche faite en plus</b> : dans son onglet, chacun peut choisir dans la liste déroulante n’importe quelle tâche récurrente qu’il a faite alors qu’elle n’était pas prévue pour lui (« ➕ J’ai fait une autre tâche… »). Les points de la tâche sont comptés en bonus pour la semaine ; le planning n’est pas modifié. « Annuler » dans « Faites cette semaine » la retire.</li>
 <li><b>Annuler un malus</b> (parents) : la pénalité de −10 points se supprime dans l’onglet 🛡️ Contrôle (« Annuler la pénalité »). Le malus de la semaine se supprime depuis l’onglet de l’enfant, sous le bilan (« Annuler le malus », avec « Rétablir » pour revenir en arrière) : l’enfant est alors traité comme s’il avait atteint 100 %.</li>
-<li><b>Échange de tâches</b> : le bouton « ⇄ Échanger » (à côté de « Pas nécessaire ») passe une tâche à une autre personne, avec ou sans contrepartie (« Rien en échange » ou une tâche de l’autre). Les points vont à celui qui fait la tâche. Seules les tâches individuelles non faites peuvent être échangées ; « Annuler l’échange » remet la situation d’origine.</li>
+<li><b>Repas à l’avance</b> : dans « Repas de la semaine », les boutons « Cette semaine », « Semaine prochaine » et « Dans 2 / 3 sem. » permettent de programmer les repas jusqu’à 3 semaines à l’avance. Chaque semaine garde ses propres repas.</li>\n<li><b>Échange de tâches</b> : le bouton « ⇄ Échanger » (à côté de « Pas nécessaire ») passe une tâche à une autre personne, avec ou sans contrepartie (« Rien en échange » ou une tâche de l’autre). Les points vont à celui qui fait la tâche. Seules les tâches individuelles non faites peuvent être échangées ; « Annuler l’échange » remet la situation d’origine.</li>
 <li><b>Tâche bonus</b> : aucune assignation, à faire à la demande, les points reviennent à celui qui la fait.</li>
 <li><b>Idées de tâches bonus</b> : chacun (enfants compris) peut proposer une idée dans la section « 💡 Proposer une tâche bonus » (onglet Global ou son onglet). Un administrateur la valide en fixant ses points, elle devient alors une vraie tâche bonus, ou la refuse. Celui qui a proposé peut la retirer tant qu’elle n’est pas validée.</li>
 <li><b>Tâche de suivi</b> : un rythme souhaité (ex. vitres tous les 4 mois). Un rappel discret apparaît dans les 7 jours avant l’échéance. Celui qui la fait gagne les points.</li>
@@ -458,20 +460,29 @@ const col=n=>db.collection(n);
 const S={pardon:{},swaps:{},ctl:20,abs:[],meals:{},chores:[],done:{},shop:[],events:[],people:[],rooms:[],sd:[],sm:[],last:{}};
 const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
 
-/* Repas */
-const mealIn={};
+/* Repas : semaine en cours + 3 semaines à l'avance */
+const mealIn={},mealRow=[];let MOFF=0;
+const mDate=i=>addD(wk,7*MOFF+i);
+const mNav=h('div',{class:'row',style:'flex-wrap:wrap;gap:6px;margin-bottom:6px'},...[0,1,2,3].map(o=>h('button',{type:'button',class:'mini','data-o':o,textContent:o===0?'Cette semaine':o===1?'Semaine prochaine':'Dans '+o+' sem.',onclick:()=>{MOFF=o;renderMeals()}})),h('span',{class:'day',id:'mealsRange'}));
+$('mealsBody').append(mNav);
 const head=h('div',{class:'meal head'},h('span'),h('span',{textContent:'🍽️ Midi'}),h('span',{textContent:'🍽️ Soir'}));
 $('mealsBody').append(head);
 DAYS.forEach((k,i)=>{
- const mi=h('input',{type:'text',placeholder:'…',ariaLabel:LAB[i]+' midi'});
- const so=h('input',{type:'text',placeholder:'…',ariaLabel:LAB[i]+' soir'});
+ const mi=h('input',{type:'text',placeholder:'…'});
+ const so=h('input',{type:'text',placeholder:'…'});
  mi.setAttribute('aria-label',LAB[i]+' midi');so.setAttribute('aria-label',LAB[i]+' soir');
- const save=()=>wrap(()=>col('meals').doc(k).set({midi:mi.value.trim(),soir:so.value.trim()}));
+ const save=()=>wrap(()=>col('meals').doc(mDate(i)).set({midi:mi.value.trim(),soir:so.value.trim()}));
  mi.addEventListener('change',save);so.addEventListener('change',save)
  mealIn[k]=[mi,so];
- $('mealsBody').append(h('div',{class:'meal'+(i===T?' today':'')},h('b',{textContent:LAB[i]}),mi,so));
+ const row=h('div',{class:'meal'},h('b',{textContent:LAB[i]}),mi,so);mealRow.push(row);
+ $('mealsBody').append(row);
 });
-const renderMeals=()=>DAYS.forEach(k=>{const m=S.meals[k]||{};[['midi',0],['soir',1]].forEach(([f,j])=>{const el=mealIn[k][j];if(document.activeElement!==el)el.value=m[f]||''})});
+const renderMeals=()=>{
+ mNav.querySelectorAll('button').forEach(bt=>bt.setAttribute('aria-pressed',String(+bt.dataset.o===MOFF)));
+ $('mealsRange').textContent=fd(mDate(0))+' → '+fd(mDate(6));
+ DAYS.forEach((k,i)=>{mealRow[i].classList.toggle('today',MOFF===0&&i===T);mealRow[i].firstChild.textContent=LAB[i]+(MOFF?' '+new Date(mDate(i)+'T12:00:00').getDate():'');
+  const m=S.meals[mDate(i)]||(MOFF===0?S.meals[k]:null)||{};[['midi',0],['soir',1]].forEach(([f,j])=>{const el=mealIn[k][j];if(document.activeElement!==el)el.value=m[f]||''})});
+};
 
 /* Tâches */
 const calcWn=now=>{const d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/864e5+1)/7)};
@@ -629,6 +640,34 @@ const ruleOf=c=>{r2='';
  const sb=c.subs&&c.subs.length?['☑ '+c.subs.length+' étapes']:[];
  return (c.together?[pool.replace(/, /g,' + '),r,'ensemble']:[pool,r,c.mode==='random'?'au hasard':'rotation']).concat(sb);
 };
+
+const HOPEN=new Set();
+const fdl=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const histBlock=(det,body,who)=>{
+ if(!det||!body)return;
+ const D=allDone(),by={};
+ Object.entries(D).forEach(([k,d])=>{if(!d||!d.date)return;const ps=d.with&&d.with.length?d.with:[d.by];if(who&&!ps.includes(who))return;(by[d.date]=by[d.date]||[]).push({k,d,ps})});
+ body.textContent='';
+ const dates=Object.keys(by).sort().reverse();
+ if(!dates.length){body.append(h('p',{class:'empty',textContent:'Rien d’enregistré pour le moment.'}));return}
+ dates.forEach(dt=>{
+  const L=by[dt].sort((a,z)=>(z.d.t||0)-(a.d.t||0)),pts=L.reduce((t,x)=>t+(x.d.excused?0:(+x.d.pts||0)),0),n=L.filter(x=>!x.d.excused&&!x.d.pen).length;
+  const dd=h('details',{class:'hday'});if(HOPEN.has(dt)||dt===todayKey&&!HOPEN.has('x'+dt))dd.open=true;
+  dd.addEventListener('toggle',()=>{if(dd.open){HOPEN.add(dt);HOPEN.delete('x'+dt)}else{HOPEN.delete(dt);HOPEN.add('x'+dt)}});
+  dd.append(h('summary',{textContent:fdl(dt)+' · '+n+' tâche'+(n>1?'s':'')+' · '+(pts>0?'+':'')+pts+' pt'+(Math.abs(pts)>1?'s':'')}));
+  L.forEach(({d,ps})=>dd.append(h('div',{class:'row'+(d.excused?' hnone':'')},
+   h('span',{class:'t',textContent:(d.pen?'⚠️ ':d.bonus?'⭐ ':d.excused?'🚫 ':'✔️ ')+d.title}),
+   d.room&&roomLbl(d.room)?h('span',{class:'day',textContent:'📍 '+roomLbl(d.room)}):'',
+   who?'':h('span',{style:'display:contents'},...ps.map(chip)),
+   h('span',{class:'day',textContent:d.excused?'pas nécessaire':(d.pts>0?'+':'')+d.pts+' pt'+(Math.abs(d.pts)>1?'s':'')})
+  )));
+  body.append(dd)});
+};
+const renderHist=()=>{
+ histBlock($('histGDet'),$('histGBody'),'');
+ const ph=$('pHist');if(ph)ph.hidden=!TAB||!peopleNames().includes(TAB);
+ if(TAB&&peopleNames().includes(TAB))histBlock($('pHistDet'),$('pHistBody'),TAB);
+};
 let EXTRA_SEL='';
 const pardon=(n,bl)=>wrap(async()=>{const k=n+'|'+bl.a,id='pardon_'+n+'_'+bl.a;if(S.pardon[k]){delete S.pardon[k];PV++;renderChores();await col('config').doc(id).delete();toast('Malus rétabli')}else{S.pardon[k]=1;PV++;renderChores();await col('config').doc(id).set({kind:'pardon',person:n,week:bl.a});toast('Malus annulé pour '+n)}});
 const unPen=k=>wrap(async()=>{const d=allDone()[k];if(!d)return;delete S.done[k];delete S.hist[k];renderChores();await col('done').doc(k).delete();await rollup(d.date,d.by);toast('Pénalité annulée')});
@@ -759,11 +798,12 @@ const askSwap=c=>{
  $('whoDlg').showModal();
 };
 const naTxt=dn=>'pas nécessaire'+(dn.markedBy?' · '+dn.markedBy:'');
+const roomLbl=id=>{const r=S.rooms.find(x=>x.id===id);return r?r.name:''};
 const lateRow=(o,showWho)=>{
  const cb=h('input',{type:'checkbox',checked:false,onchange:ev=>{if(o.tg||(ME&&peopleNames().includes(ME)))setDone(o,ME);else{ev.target.checked=false;askWho(o)}}});
  cb.setAttribute('aria-label',o.title);
  const since=o.age===1?'hier':o.age<=6?'depuis '+LAB[(new Date(o.date+'T12:00:00').getDay()+6)%7].toLowerCase():'depuis le '+fd(o.date);
- return h('div',{class:'row late '+o.level},cb,h('span',{class:'t',textContent:o.title}),showWho?chip(o.who):'',
+ return h('div',{class:'row late '+o.level},cb,h('span',{class:'t',textContent:o.title}),o.room&&roomLbl(o.room)?h('span',{class:'day',textContent:'📍 '+roomLbl(o.room)}):'',showWho?chip(o.who):'',
   h('span',{class:'tag '+o.level,textContent:since,title:o.red?'À reprendre : si un autre que '+o.who+' la fait, '+o.who+' perd 10 points':''}),
   o.red?h('span',{class:'day',textContent:o.away?'absent·e, à reprendre':'à reprendre'}):'',
   h('span',{class:'day',textContent:o.e+' pt'+(o.e>1?'s':'')}),
@@ -967,7 +1007,7 @@ const renderRewards=()=>{
 const renderChores=()=>{
  renderChoresList();
  const b=$('choresBody');b.textContent='';
- OCC=S.chores.length?occs():[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();setTimeout(saveStreaks,0);
+ OCC=S.chores.length?occs():[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();renderHist();setTimeout(saveStreaks,0);
  if(!S.chores.length){b.append(h('p',{class:'empty',textContent:admin?'Aucune tâche pour le moment. Ajoute la première ci-dessous.':'Aucune tâche pour le moment.'}));return}
  const O=OCC.filter(x=>x.d===T).filter((x,i,a)=>!x.tg||a.findIndex(y=>y.k===x.k)===i);if(!O.length&&S.chores.length)b.append(h('p',{class:'empty',textContent:'Aucune tâche prévue aujourd’hui.'}));
  const sm=S.people.filter(p=>presentOn(p,T)&&capOf(p,T)>0).map(p=>p.name+' '+(LOAD[p.name+'|'+todayKey]||0)+'/'+capOf(p,T));
