@@ -258,6 +258,7 @@ dialog h2{font-size:1.25em}
 <li><b>Fin du retard</b> : une tâche non faite reste dans « À rattraper » jusqu’à ce qu’elle soit faite, ou jusqu’à ce que ce soit de nouveau son tour (la même tâche revient au planning, au moins 2 jours plus tard). Une tâche quotidienne reste en retard tant qu’elle n’est pas faite.</li>
 <li><b>Tâche faite en plus</b> : dans son onglet, chacun peut choisir dans la liste déroulante n’importe quelle tâche récurrente qu’il a faite alors qu’elle n’était pas prévue pour lui (« ➕ J’ai fait une autre tâche… »). Les points de la tâche sont comptés en bonus pour la semaine ; le planning n’est pas modifié. Pour la retirer en cas d’erreur : « Annuler » à côté de la tâche dans « Mon historique par jour ».</li>
 <li><b>Vacances de Noël 2026</b> : présences exceptionnelles. Nolann : du lundi 14/12 (soir) au vendredi 25/12. Nell et Lhasa : du mercredi 16/12 au samedi 26/12 (départ à 14 h). Personne du 27/12 au 03/01. Retour le lundi 04/01 (soir), puis rythme normal (semaines impaires + jour de présence en semaine paire).</li>
+<li><b>Planning figé</b> : le planning d’un jour est enregistré à sa première ouverture. Ajouter ou modifier des tâches dans Paramétrage ne change que les jours suivants, jamais celui en cours.</li>
 <li><b>Tâche faite à plusieurs</b> : bouton « 👥 À plusieurs » (sur une tâche du jour, une tâche bonus ou dans « J’ai fait une autre tâche »). On coche les personnes qui l’ont faite ensemble et les points de la tâche sont partagés à parts égales (ex. mettre la table à 2 = 1 pt chacun). Pour corriger une tâche déjà cochée en double, l’annuler puis la refaire à plusieurs.</li>
 <li><b>Refuser une tâche</b> (parents) : en mode parent, une tâche cochée a un bouton « ✋ Refuser » (avec confirmation). Les points sont retirés, la tâche est à refaire (elle repasse en retard si son jour est passé) et le refus est compté dans l’onglet Challenge (cette semaine, 4 dernières semaines, total). Pour le moment ces refus n’entraînent pas de malus.</li>
 <li><b>Suivi des paliers</b> : à la fin de chaque semaine d’enfants, le palier atteint est enregistré (onglet Challenge, « Paliers atteints et récompenses »). Pendant la semaine d’application (la semaine de présence suivante), un rappel s’affiche dans l’onglet de l’enfant et dans Global, avec la récompense ou le malus à appliquer. Un parent coche « Appliqué » une fois fait : le rappel disparaît. Si ce n’est pas coché, il reste affiché « À valider » après la semaine.</li>
@@ -543,7 +544,7 @@ const iconOf=r=>{if(!r)return '🏠';if(r.icon)return r.icon;
  if(/wc|toilette/.test(n))return '🚽';if(/salle de bain|sdb|douche/.test(n))return '🛁';if(/cuisine/.test(n))return '🍳';
  if(/entree|porte/.test(n))return '🚪';if(/couloir|escalier/.test(n))return '🪜';if(/salon|sejour|salle a manger/.test(n))return '🛋️';
  if(/aspir/.test(n))return '🧹';if(/buanderie|linge/.test(n))return '🧺';return '🏠'};
-const occs=()=>{
+const occsRaw=()=>{
  const load={},L=(n,dk)=>load[n+'|'+dk]||0,items=[],out=[],ALLD=[0,1,2,3,4,5,6];
  S.chores.forEach(c=>{
   if(c.bonus||c.track)return;
@@ -642,6 +643,37 @@ const occs=()=>{
  LOAD=load;
  return out.sort((a,b)=>a.o-b.o||(a.title||'').localeCompare(b.title||''));
 };
+/* Planning figé : le planning d'un jour (aujourd'hui et passé) est enregistré à la première ouverture du jour ; ajouter ou modifier des tâches dans Paramétrage ne le change plus */
+const occs=()=>{
+ let out=occsRaw();
+ const cb={};S.chores.forEach(c=>{cb[c.id]=c});
+ out=out.filter(x=>{const c=cb[x.id],lo=c&&(c.from!=null?c.from:(c.start===dnum(T)?c.start+1:c.start));return !(lo!=null&&dnum(x.d)<lo)});
+ if(!S.plans)return out;
+ const fz={},fd={};
+ for(let i=0;i<7;i++){const dt=key(dayOf(i));if(dt<=todayKey&&S.plans[dt]){fd[i]=1;S.plans[dt].forEach(e=>{(fz[e.k]=fz[e.k]||[]).push(e)})}}
+ if(!Object.keys(fd).length)return out;
+ const res=[];
+ out.forEach(x=>{
+  const E=fz[x.k];
+  if(E){
+   if(x.tg){res.push(x);return}
+   const e=E.find(q=>!q.tg);if(!e){res.push(x);return}
+   const all=x.label==='chaque jour',d=e.d;
+   res.push({...x,who:e.who,d,label:all?x.label:LAB[d].slice(0,3)+'.',now:d===T,hide:all&&d!==T,o:all?-1:d});return}
+  if(fd[x.d]&&key(dayOf(x.d))<=todayKey)return;
+  res.push(x)});
+ return res.sort((a,b)=>a.o-b.o||(a.title||'').localeCompare(b.title||''));
+};
+const PLW=new Set();
+const ensurePlan=()=>{
+ if(!S.ld.config||!S.ld.chores||!S.ld.people||!S.chores.length||!S.people.length||S.plans[todayKey]||PLW.has(todayKey)||wk!==key(dayOf(0)))return;
+ PLW.add(todayKey);
+ const its=occsRaw().filter(x=>x.d===T&&!x.hide&&x.who!==undefined);
+ S.plans[todayKey]=its.map(x=>({k:x.k,who:x.who,d:x.d,tg:!!x.tg}));
+ PV++;
+ col('config').doc('plan_'+todayKey).set({kind:'plan',date:todayKey,items:its.map(x=>[x.k,x.who,x.d,x.tg?1:0].join('¦'))}).catch(()=>{PLW.delete(todayKey);delete S.plans[todayKey]});
+};
+const replanToday=()=>wrap(async()=>{delete S.plans[todayKey];PLW.add(todayKey);PV++;await col('config').doc('plan_'+todayKey).delete();PLW.delete(todayKey);renderChores();toast('Planning d’aujourd’hui recalculé')});
 let r2='';
 const ruleOf=c=>{r2='';
  const pool=(c.pool&&c.pool.length)?c.pool.join(', '):'toute la famille';
@@ -791,6 +823,7 @@ const renderBonus=()=>{renderTrack();bonusBlock($('bonusBody'),$('bonus'),'');co
 const FOLD=new Set();
 const renderChoresList=()=>{
  const b=$('choresList');if(!b)return;b.textContent='';
+ if(admin)b.append(h('p',{class:'day'},'🔒 Le planning du jour est figé : les tâches ajoutées ou modifiées ici s’appliquent à partir de demain et ne créent pas de retard dans les jours passés. ',h('button',{type:'button',class:'mini',textContent:'Recalculer aujourd’hui',title:'Reprend le planning du jour avec les tâches actuelles',onclick:replanToday})));
  if(!S.chores.length){b.append(h('p',{class:'empty',textContent:'Aucune tâche pour le moment. Ajoute la première ci-dessus.'}));return}
  const roomOf=id=>S.rooms.find(r=>r.id===id);
  const key=c=>roomOf(c.room)?roomOf(c.room).name:'~';
@@ -816,7 +849,7 @@ const renderChoresList=()=>{
 
 /* ===== Retards, flamme, paliers ===== */
 const LATE_FROM='2026-12-07';
-S.hist={};S.refus={};S.bilans={};S.sugg={};S.rewards={};S.extra=1;S.streak={};S.ld={};let PV=0;const WC={};
+S.hist={};S.refus={};S.bilans={};S.sugg={};S.rewards={};S.extra=1;S.plans={};S.streak={};S.ld={};let PV=0;const WC={};
 const withWeek=(sh,fn)=>{const o=[now,wk,wn,absWeek,LOAD];now=new Date(o[0]);now.setDate(now.getDate()+7*sh);wk=key(dayOf(0));wn=calcWn(now);absWeek=calcAbs();try{return fn()}finally{[now,wk,wn,absWeek,LOAD]=o}};
 const weekOcc=sh=>{const c=WC[sh];if(c&&c.v===PV)return c.o;const o=S.chores.length?withWeek(sh,()=>occs().map(x=>{const w=!x.tg&&S.swaps[x.k];return w&&w.to?{...x,who:w.to,orig:x.who,swap:w,date:key(dayOf(x.d)),sh}:{...x,date:key(dayOf(x.d)),sh}})):[];WC[sh]={v:PV,o};return o};
 const allDone=()=>({...S.hist,...S.done});
@@ -1118,7 +1151,7 @@ const renderRewards=()=>{
 const renderChores=()=>{
  renderChoresList();
  const b=$('choresBody');b.textContent='';
- OCC=S.chores.length?occs().map(x=>{const w=!x.tg&&S.swaps[x.k];return w&&w.to?{...x,who:w.to,orig:x.who,swap:w}:x}):[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();renderHist();setTimeout(saveStreaks,0);setTimeout(saveBilans,0);
+ ensurePlan();OCC=S.chores.length?occs().map(x=>{const w=!x.tg&&S.swaps[x.k];return w&&w.to?{...x,who:w.to,orig:x.who,swap:w}:x}):[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();renderHist();setTimeout(saveStreaks,0);setTimeout(saveBilans,0);
  if(!S.chores.length){b.append(h('p',{class:'empty',textContent:admin?'Aucune tâche pour le moment. Ajoute la première ci-dessous.':'Aucune tâche pour le moment.'}));return}
  const O=OCC.filter(x=>x.d===T).filter((x,i,a)=>!x.tg||a.findIndex(y=>y.k===x.k)===i);if(!O.length&&S.chores.length)b.append(h('p',{class:'empty',textContent:'Aucune tâche prévue aujourd’hui.'}));
  const sm=S.people.filter(p=>presentOn(p,T)&&capOf(p,T)>0).map(p=>p.name+' '+(LOAD[p.name+'|'+todayKey]||0)+'/'+capOf(p,T));
@@ -1214,9 +1247,9 @@ $('choreForm').addEventListener('submit',e=>{e.preventDefault();const t=$('cTitl
  if(f.track){const n=Math.max(1,+$('cTrackN').value||1),u=$('cTrackU').value;f.trackN=n;f.trackU=u;f.trackDays=n*(u==='m'?30:u==='s'?7:1);f.since=$('cSince').value||(EDIT&&EDIT.since)||todayKey}
  if(EDIT){
   const o=EDIT,{id,...rest}=o,same=(o.every||1)===f.every&&(o.everyW||0)===f.everyW;
-  const data={...rest,...f,start:same&&o.start!=null?o.start:dnum(T),startW:same&&o.startW!=null?o.startW:absWeek};
+  const data={...rest,...f,start:same&&o.start!=null?o.start:dnum(T),...(same?{}:{from:dnum(T)}),startW:same&&o.startW!=null?o.startW:absWeek};
   wrap(async()=>{await col('chores').doc(id).set(data);resetForm();toast('Tâche modifiée')});
- }else wrap(async()=>{await col('chores').add({...f,start:dnum(T),startW:absWeek});resetForm()});
+ }else wrap(async()=>{await col('chores').add({...f,start:dnum(T),from:dnum(T)+1,startW:absWeek});resetForm()});
 });
 
 /* Courses */
@@ -1464,7 +1497,7 @@ if(admin)setTimeout(async()=>{try{const c=new Date(now);c.setDate(c.getDate()-56
 col('shopping').onSnapshot(s=>{S.shop=rows(s);renderShop()},err);
 col('events').onSnapshot(s=>{S.events=rows(s);renderEvents();renderPerson()},err);
 col('people').onSnapshot(s=>{S.people=rows(s);PV++;S.ld.people=1;renderPeople();renderForm();renderTabs();renderChores();renderRewards()},err);
-col('config').onSnapshot(s=>{const g=s.docs.find(d=>d.id==='garde');FLIP=!!(g&&g.data().flip);$('cFlip').checked=FLIP;S.rooms=s.docs.filter(d=>d.data().kind==='room').map(d=>({id:d.id,...d.data()}));S.rewards={};S.pardon={};S.extra=1;S.ctl=20;S.abs=[];s.docs.forEach(d=>{const x=d.data();if(x.kind==='pardon'&&x.person&&x.week)S.pardon[x.person+'|'+x.week]=1;if(x.kind==='absence'&&x.person&&x.from&&x.to)S.abs.push({id:d.id,...x});if(x.kind==='reward'&&x.person)S.rewards[x.person]=x;if(d.id==='bonusbase'&&x.perDay>=0)S.extra=+x.perDay;if(d.id==='control'&&x.pct>=0)S.ctl=+x.pct});S.abs.sort((a,z)=>a.from<z.from?-1:1);PV++;S.ld.config=1;renderRooms();renderForm();renderChores();renderRewards()},err);
+col('config').onSnapshot(s=>{const g=s.docs.find(d=>d.id==='garde');FLIP=!!(g&&g.data().flip);$('cFlip').checked=FLIP;S.rooms=s.docs.filter(d=>d.data().kind==='room').map(d=>({id:d.id,...d.data()}));S.rewards={};S.pardon={};S.extra=1;S.ctl=20;S.abs=[];S.plans={};s.docs.forEach(d=>{const x=d.data();if(x.kind==='plan'&&x.date&&Array.isArray(x.items))S.plans[x.date]=x.items.map(q=>{const a=String(q).split('¦');return{k:a[0],who:a[1],d:+a[2],tg:a[3]==='1'}});if(x.kind==='pardon'&&x.person&&x.week)S.pardon[x.person+'|'+x.week]=1;if(x.kind==='absence'&&x.person&&x.from&&x.to)S.abs.push({id:d.id,...x});if(x.kind==='reward'&&x.person)S.rewards[x.person]=x;if(d.id==='bonusbase'&&x.perDay>=0)S.extra=+x.perDay;if(d.id==='control'&&x.pct>=0)S.ctl=+x.pct});S.abs.sort((a,z)=>a.from<z.from?-1:1);PV++;S.ld.config=1;renderRooms();renderForm();renderChores();renderRewards()},err);
 })();
 </script>
 </body>
