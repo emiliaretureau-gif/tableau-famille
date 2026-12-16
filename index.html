@@ -258,6 +258,7 @@ dialog h2{font-size:1.25em}
 <li><b>Fin du retard</b> : une tâche non faite reste dans « À rattraper » jusqu’à ce qu’elle soit faite, ou jusqu’à ce que ce soit de nouveau son tour (la même tâche revient au planning, au moins 2 jours plus tard). Une tâche quotidienne reste en retard tant qu’elle n’est pas faite.</li>
 <li><b>Tâche faite en plus</b> : dans son onglet, chacun peut choisir dans la liste déroulante n’importe quelle tâche récurrente qu’il a faite alors qu’elle n’était pas prévue pour lui (« ➕ J’ai fait une autre tâche… »). Les points de la tâche sont comptés en bonus pour la semaine ; le planning n’est pas modifié. Pour la retirer en cas d’erreur : « Annuler » à côté de la tâche dans « Mon historique par jour ».</li>
 <li><b>Vacances de Noël 2026</b> : présences exceptionnelles. Nolann : du lundi 14/12 (soir) au vendredi 25/12. Nell et Lhasa : du mercredi 16/12 au samedi 26/12 (départ à 14 h). Personne du 27/12 au 03/01. Retour le lundi 04/01 (soir), puis rythme normal (semaines impaires + jour de présence en semaine paire).</li>
+<li><b>Tâche faite à plusieurs</b> : bouton « 👥 À plusieurs » (sur une tâche du jour, une tâche bonus ou dans « J’ai fait une autre tâche »). On coche les personnes qui l’ont faite ensemble et les points de la tâche sont partagés à parts égales (ex. mettre la table à 2 = 1 pt chacun). Pour corriger une tâche déjà cochée en double, l’annuler puis la refaire à plusieurs.</li>
 <li><b>Refuser une tâche</b> (parents) : en mode parent, une tâche cochée a un bouton « ✋ Refuser » (avec confirmation). Les points sont retirés, la tâche est à refaire (elle repasse en retard si son jour est passé) et le refus est compté dans l’onglet Challenge (cette semaine, 4 dernières semaines, total). Pour le moment ces refus n’entraînent pas de malus.</li>
 <li><b>Suivi des paliers</b> : à la fin de chaque semaine d’enfants, le palier atteint est enregistré (onglet Challenge, « Paliers atteints et récompenses »). Pendant la semaine d’application (la semaine de présence suivante), un rappel s’affiche dans l’onglet de l’enfant et dans Global, avec la récompense ou le malus à appliquer. Un parent coche « Appliqué » une fois fait : le rappel disparaît. Si ce n’est pas coché, il reste affiché « À valider » après la semaine.</li>
 <li><b>Annuler un malus</b> (parents) : la pénalité de −10 points se supprime dans l’onglet 🛡️ Contrôle (« Annuler la pénalité »). Le malus de la semaine se supprime depuis l’onglet de l’enfant, sous le bilan (« Annuler le malus », avec « Rétablir » pour revenir en arrière) : l’enfant est alors traité comme s’il avait atteint 100 %.</li>
@@ -746,7 +747,7 @@ const bonusBlock=(box,sec,who)=>{
  const roomN=id=>{const r=S.rooms.find(x=>x.id===id);return r?iconOf(r)+' '+r.name:''};
  L.forEach(c=>{const e=Math.max(1,+c.effort||1);
   box.append(h('div',{class:'row'},h('span',{class:'t',textContent:c.title}),h('span',{class:'day',textContent:roomN(c.room)}),h('span',{class:'day',textContent:'+'+e+' pt'+(e>1?'s':'')}),
-   h('button',{type:'button',class:BFLASH===c.id?'okflash':'',textContent:BFLASH===c.id?'✔ Fait !':'Je l’ai fait',onclick:()=>{flashBtn(c.id);const bc={bonus:1,id:c.id,title:c.title,room:c.room,e};if(who)setBonus(bc,who);else if(ME&&peopleNames().includes(ME))setBonus(bc,ME);else askWho(bc)}})))});
+   h('button',{type:'button',class:BFLASH===c.id?'okflash':'',textContent:BFLASH===c.id?'✔ Fait !':'Je l’ai fait',onclick:()=>{flashBtn(c.id);const bc={bonus:1,id:c.id,title:c.title,room:c.room,e};if(who)setBonus(bc,who);else if(ME&&peopleNames().includes(ME))setBonus(bc,ME);else askWho(bc)}}),teamBtn({title:c.title,e},team=>setBonus({bonus:1,id:c.id,title:c.title,room:c.room,e},team[0],team))))});
  if(who){
   const R=S.chores.filter(c=>!c.bonus&&!c.track&&!c.once).sort((a,z)=>(roomN(a.room)+a.title).localeCompare(roomN(z.room)+z.title));
   const sel=h('select',{'aria-label':'Tâche faite en plus',style:'flex:1;min-width:0'},h('option',{value:'',textContent:'➕ J’ai fait une autre tâche…'}));
@@ -754,7 +755,7 @@ const bonusBlock=(box,sec,who)=>{
   Object.values(G).forEach(g=>sel.append(g));
   if(R.some(c=>c.id===EXTRA_SEL))sel.value=EXTRA_SEL;
   sel.addEventListener('change',()=>{EXTRA_SEL=sel.value});
-  box.append(h('div',{class:'row'},sel,h('button',{type:'button',textContent:'Valider',class:BFLASH==='sel'?'okflash':'',onclick:()=>{const c=S.chores.find(x=>x.id===sel.value);if(!c)return;EXTRA_SEL='';flashBtn('sel');setBonus({bonus:1,id:c.id,title:c.title+' (en plus)',room:c.room,e:Math.max(1,+c.effort||1)},who)}})));
+  box.append(h('div',{class:'row'},sel,h('button',{type:'button',textContent:'Valider',class:BFLASH==='sel'?'okflash':'',onclick:()=>{const c=S.chores.find(x=>x.id===sel.value);if(!c)return;EXTRA_SEL='';flashBtn('sel');setBonus({bonus:1,id:c.id,title:c.title+' (en plus)',room:c.room,e:Math.max(1,+c.effort||1)},who)}}),h('button',{type:'button',class:'mini',textContent:'👥',title:'Fait à plusieurs : les points sont partagés',onclick:()=>{const c=S.chores.find(x=>x.id===sel.value);if(!c){toast('Choisis d’abord la tâche');return}const e=Math.max(1,+c.effort||1);askTeam({title:c.title,e},[who],team=>{EXTRA_SEL='';setBonus({bonus:1,id:c.id,title:c.title+' (en plus)',room:c.room,e},team[0],team)})}})));
  }
 };
 const dd=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
@@ -850,7 +851,7 @@ const naBtn=c=>{const b=h('button',{type:'button',class:'mini',textContent:'Pas 
  if(c.tg)return b;
  const sw=S.swaps[c.k];
  return h('span',{class:'acts'},sw&&sw.to?h('span',{class:'day',textContent:'échangée (prévu : '+(c.orig||sw.from)+')'}):'',
-  h('button',{type:'button',class:'mini',textContent:sw&&sw.to?'↩ Annuler l’échange':'⇄ Échanger',title:sw&&sw.to?'Remettre la tâche à la personne prévue':'Passer cette tâche à quelqu’un d’autre, avec ou sans contrepartie',onclick:()=>sw&&sw.to?unSwap(c):askSwap(c)}),b)};
+  h('button',{type:'button',class:'mini',textContent:sw&&sw.to?'↩ Annuler l’échange':'⇄ Échanger',title:sw&&sw.to?'Remettre la tâche à la personne prévue':'Passer cette tâche à quelqu’un d’autre, avec ou sans contrepartie',onclick:()=>sw&&sw.to?unSwap(c):askSwap(c)}),teamBtn({title:c.title,e:c.e},team=>setDone(c,team[0],team)),b)};
 const unSwap=c=>wrap(async()=>{const sw=S.swaps[c.k];const ks=[c.k,sw&&sw.pair].filter(Boolean);ks.forEach(k=>delete S.swaps[k]);PV++;renderChores();await Promise.all(ks.map(k=>col('suivi').doc('swap_'+k).delete()));toast('Échange annulé')});
 const doSwap=(c,to,back)=>wrap(async()=>{const t=Date.now(),a={to,from:c.orig||c.who,pair:back?back.k:'',t},b=back?{to:c.who,from:back.who,pair:c.k,t}:null;S.swaps[c.k]=a;if(b)S.swaps[back.k]=b;PV++;renderChores();$('whoDlg').close();await col('suivi').doc('swap_'+c.k).set(a);if(b)await col('suivi').doc('swap_'+back.k).set(b);toast(back?'Échange noté : '+to+' prend « '+c.title+' », '+c.who+' prend « '+back.title+' »':to+' prend « '+c.title+' »')});
 const askSwap=c=>{
@@ -1328,7 +1329,7 @@ const subsBlock=(c,fin)=>{
  });
  return d;
 };
-const setDone=(c,by)=>wrap(async()=>{
+const setDone=(c,by,team)=>wrap(async()=>{
  const k=c.k,cur=S.done[k];
  if(cur){
   delete S.done[k];delete S.hist[k];const pen=S.done['pen_'+k];delete S.done['pen_'+k];delete S.hist['pen_'+k];renderChores();
@@ -1336,16 +1337,16 @@ const setDone=(c,by)=>wrap(async()=>{
   try{await col('done').doc(k).delete();if(pen)await col('done').doc('pen_'+k).delete();if(!cur.excused)await Promise.all((cur.with&&cur.with.length?cur.with:[cur.by]).map(q=>rollup(cur.date,q)));if(pen)await rollup(pen.date,pen.by)}catch(e){S.done[k]=cur;renderChores();throw e}
   return;
  }
- const ps=c.tg&&c.tg.length?c.tg:null,day=todayKey,pn=!!(c.red&&!ps&&c.who&&by&&by!==c.who&&isKid(c.who)),data={wk,t:Date.now(),by:ps?ps[0]:by,...(ps?{with:ps}:{}),pts:c.e,title:c.title,room:c.room||'',date:day,month:day.slice(0,7),...(pn?{pen:c.who}:{})},pd={wk,t:Date.now(),by:c.who,pts:-10,title:'Pénalité : '+c.title,room:'',date:day,month:day.slice(0,7),pen:true,penFor:k};
+ const ps=c.tg&&c.tg.length?c.tg:(team&&team.length>1?team:null),sh=!c.tg&&ps?Math.round(c.e/ps.length*10)/10:c.e,day=todayKey,pn=!!(c.red&&!c.tg&&c.who&&by&&!(ps||[by]).includes(c.who)&&isKid(c.who)),data={wk,t:Date.now(),by:ps?ps[0]:by,...(ps?{with:ps}:{}),...(!c.tg&&ps?{coop:true}:{}),pts:sh,title:c.title,room:c.room||'',date:day,month:day.slice(0,7),...(pn?{pen:c.who}:{})},pd={wk,t:Date.now(),by:c.who,pts:-10,title:'Pénalité : '+c.title,room:'',date:day,month:day.slice(0,7),pen:true,penFor:k};
  S.done[k]=data;if(pn)S.done['pen_'+k]=pd;renderChores();
  try{await col('done').doc(k).set(data);if(pn)await col('done').doc('pen_'+k).set(pd);await Promise.all((ps||[by]).map(q=>rollup(day,q)));if(pn)await rollup(day,c.who)}catch(e){delete S.done[k];delete S.done['pen_'+k];renderChores();throw e}
- toast('+'+c.e+' pt'+(c.e>1?'s':'')+' pour '+(ps?ps.join(' et '):by)+(pn?' · −10 pts pour '+c.who:''));
+ toast('+'+sh+' pt'+(sh>1?'s':'')+(ps&&!c.tg?' chacun':'')+' pour '+(ps?ps.join(' et '):by)+(pn?' · −10 pts pour '+c.who:''));
 });
-const setBonus=(c,by)=>wrap(async()=>{
- const k=c.id+'_b'+Date.now().toString(36),day=todayKey,data={wk,t:Date.now(),by,pts:c.e,title:c.title,room:c.room||'',date:day,month:day.slice(0,7),bonus:true};
+const setBonus=(c,by,team)=>wrap(async()=>{
+ const ps=team&&team.length>1?team:null,sh=ps?Math.round(c.e/ps.length*10)/10:c.e,k=c.id+'_b'+Date.now().toString(36),day=todayKey,data={wk,t:Date.now(),by:ps?ps[0]:by,...(ps?{with:ps,coop:true}:{}),pts:sh,title:c.title,room:c.room||'',date:day,month:day.slice(0,7),bonus:true};
  S.done[k]=data;renderChores();
- try{await col('done').doc(k).set(data);await rollup(day,by)}catch(e){delete S.done[k];renderChores();throw e}
- toast('+'+c.e+' pt'+(c.e>1?'s':'')+' bonus pour '+by);
+ try{await col('done').doc(k).set(data);await Promise.all((ps||[by]).map(q=>rollup(day,q)))}catch(e){delete S.done[k];renderChores();throw e}
+ toast('+'+sh+' pt'+(sh>1?'s':'')+(ps?' chacun':'')+' bonus pour '+(ps?ps.join(' et '):by));
 });
 const setTrack=(c,by)=>wrap(async()=>{
  const k=c.id+'_t'+Date.now().toString(36),day=todayKey,pl=S.last[c.id]||null;
@@ -1355,6 +1356,16 @@ const setTrack=(c,by)=>wrap(async()=>{
  try{await col('suivi').doc(c.id).set(nl);await col('done').doc(k).set(data);await rollup(day,by)}catch(e){delete S.done[k];if(pl)S.last[c.id]=pl;else delete S.last[c.id];renderChores();throw e}
  toast('+'+c.e+' pt'+(c.e>1?'s':'')+' pour '+by+' · noté dans le suivi');
 });
+const askTeam=(c,pre,cb)=>{
+ const sel=new Set(pre||[]);
+ $('whoTitle').textContent='Qui a fait « '+c.title+' » ensemble ?';
+ const box=$('whoBtns');box.textContent='';
+ const info=h('p',{class:'day',style:'flex-basis:100%;margin:0'}),go=h('button',{type:'button',textContent:'Valider',style:'background:var(--ink);color:var(--bg)',onclick:()=>{if(sel.size<2)return;$('whoDlg').close();cb([...sel])}});
+ const upd=()=>{const n=sel.size,e=Math.max(1,+c.e||1);go.disabled=n<2;info.textContent=n<2?'Choisis au moins 2 personnes : les points seront partagés.':'Les '+e+' pt'+(e>1?'s':'')+' sont partagés : '+(Math.round(e/n*10)/10)+' pt chacun.'};
+ peopleNames().forEach(n=>{const b=h('button',{type:'button',class:sel.has(n)?'sug':'',onclick:()=>{sel.has(n)?sel.delete(n):sel.add(n);b.className=sel.has(n)?'sug':'';b.firstChild.style.opacity=sel.has(n)?1:.35;upd()}},h('i',{class:'dot',style:'--pc:'+color(n)+';opacity:'+(sel.has(n)?1:.35)}),pLab(n));box.append(b)});
+ box.append(info,go);upd();$('whoDlg').showModal();
+};
+const teamBtn=(c,cb)=>h('button',{type:'button',class:'mini',textContent:'👥 À plusieurs',title:'Fait à plusieurs : les points sont partagés',onclick:()=>askTeam(c,ME&&peopleNames().includes(ME)?[ME]:(c.who?[c.who]:[]),cb)});
 const askWho=c=>{
  $('whoTitle').textContent='Qui a fait « '+c.title+' » ?';
  const box=$('whoBtns');box.textContent='';
