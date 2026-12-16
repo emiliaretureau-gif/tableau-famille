@@ -42,7 +42,7 @@ button.ghost{background:transparent;color:var(--mute);padding:4px 8px;font-size:
 .rl{border-bottom:1px solid var(--line);padding:8px 0}.rl summary{cursor:pointer;font-weight:700;font-size:1.05em;padding:4px 0}.rl ul,.rl ol{margin:6px 0 6px 1.1em;padding:0}.rl li{margin:4px 0}
 .gwt{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--bg)}.gwt p{margin:4px 0}.gwt span{display:inline-block;min-width:4.2em;font-weight:700;color:var(--a1)}
 .flame{font-size:1.25em;font-weight:700;margin:4px 0}
-.wbar{position:relative;height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}.wbar i{display:block;height:100%;background:var(--a3)}.wmark{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
+.wbar{position:relative;height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}.wbar i{position:absolute;top:0;bottom:0;display:block}.wbar i.proj{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--a3) 45%,transparent) 0 3px,transparent 3px 6px)}.wmark{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
 .wmark.goal{width:3px;background:var(--ink)}
 .bilan{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
 .subs{margin:0 0 6px 34px;padding:6px 10px;border-left:3px solid var(--line);font-size:.92em}
@@ -131,6 +131,7 @@ dialog h2{font-size:1.25em}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none}
 @media (max-width:520px){.meal{grid-template-columns:4.5em 1fr 1fr}}
 .ctrlT{width:100%;border-collapse:collapse;font-size:.9rem}.ctrlT th,.ctrlT td{padding:.4em .5em;text-align:left;border-bottom:1px solid var(--line,#ddd)}.ctrlT td.bad{background:var(--badbg);color:var(--bad);font-weight:600}
+.okflash{background:#1e8e4e!important;border-color:#1e8e4e!important;color:#fff!important;transition:background .15s}
 </style>
 </head>
 <body>
@@ -185,7 +186,7 @@ dialog h2{font-size:1.25em}
 <fieldset><legend>Réservée à (aucun = toute la famille)</legend><span id="rOwners"></span></fieldset>
 <p id="rEditNote" class="day" hidden></p>
 <button id="rSubmit">Ajouter</button> <button type="button" class="ghost" id="rCancel" hidden>Annuler</button></form></section>
-<section id="rewards" hidden><h2>🎁 Récompenses et malus</h2><p class="day">L’objectif de la semaine (100 %) = le socle des tâches du jour + des points d’initiative (tâches bonus). En dessous de 100 %, c’est un malus (3 niveaux). Au-dessus, c’est un bonus (3 paliers). Le bonus ou le malus s’applique toute la semaine avec enfants suivante.</p><div id="rewBody"></div></section>
+<section id="rewards" hidden><h2>🎁 Récompenses et malus</h2><p class="day">L’objectif de la semaine (100 %) = le socle des tâches du jour + des points d’initiative (tâches bonus, 1 par jour de présence). En dessous de 100 %, c’est un malus (3 niveaux). Au-dessus, c’est un bonus (3 paliers). Le bonus ou le malus s’applique toute la semaine avec enfants suivante.</p><div id="rewBody"></div></section>
 <section id="people" hidden><h2>Famille</h2><div id="peopleBody"></div><form id="personForm">
 <input type="text" id="pName" placeholder="Prénom" aria-label="Prénom" required size="10">
 <select id="pIcon" aria-label="Icône"><option value="">Sans icône</option></select>
@@ -310,7 +311,7 @@ dialog h2{font-size:1.25em}
 
 <details class="rl"><summary>9. Paliers hebdomadaires, bonus et malus 🎁</summary>
 <ul>
-<li><b>Socle</b> : les tâches programmées de la semaine d’un enfant. <b>Initiative</b> : des points de tâches bonus (« clic bouton ») à ajouter, 7 par défaut, réglables dans Paramétrage. <b>100 % = socle + initiative</b>.</li>
+<li><b>Socle</b> : les tâches programmées de la semaine d’un enfant. <b>Initiative</b> : des points de tâches bonus (« clic bouton ») à ajouter, 1 par jour de présence de l’enfant (donc 7 pour une semaine complète, moins si l’enfant est absent), réglable dans Paramétrage. <b>100 % = socle + initiative</b>.</li>
 <li>Pourcentage = points gagnés (pénalités comprises) ÷ (socle + initiative), arrondi à l’entier inférieur, jamais en dessous de 0. Faire seulement le socle donne donc environ 70 %, soit un malus de niveau 2 : l’initiative fait partie de l’objectif.</li>
 <li>Exactement 100 % à 109 % : ni bonus ni malus.</li>
 <li><b>Malus</b> (sous 100 %) : niveau 1 de 80 à 99 %, niveau 2 de 60 à 79 %, niveau 3 sous 60 %.</li>
@@ -737,6 +738,7 @@ const renderRefus=()=>{
 let EXTRA_SEL='';
 const pardon=(n,bl)=>wrap(async()=>{const k=n+'|'+bl.a,id='pardon_'+n+'_'+bl.a;if(S.pardon[k]){delete S.pardon[k];PV++;renderChores();await col('config').doc(id).delete();toast('Malus rétabli')}else{S.pardon[k]=1;PV++;renderChores();await col('config').doc(id).set({kind:'pardon',person:n,week:bl.a});toast('Malus annulé pour '+n)}});
 const unPen=k=>wrap(async()=>{const d=allDone()[k];if(!d)return;delete S.done[k];delete S.hist[k];renderChores();await col('done').doc(k).delete();await rollup(d.date,d.by);toast('Pénalité annulée')});
+let BFLASH='';const flashBtn=(id)=>{BFLASH=id;setTimeout(()=>{BFLASH='';try{renderChores()}catch(e){}},1400)};
 const bonusBlock=(box,sec,who)=>{
  const L=S.chores.filter(c=>c.bonus&&!c.track).sort((a,z)=>(a.title||'').localeCompare(z.title||''));
  const dn=Object.entries(S.done).filter(([k,d])=>d.bonus&&(!who||d.by===who)).sort((a,z)=>(z[1].t||0)-(a[1].t||0));
@@ -744,7 +746,7 @@ const bonusBlock=(box,sec,who)=>{
  const roomN=id=>{const r=S.rooms.find(x=>x.id===id);return r?iconOf(r)+' '+r.name:''};
  L.forEach(c=>{const e=Math.max(1,+c.effort||1);
   box.append(h('div',{class:'row'},h('span',{class:'t',textContent:c.title}),h('span',{class:'day',textContent:roomN(c.room)}),h('span',{class:'day',textContent:'+'+e+' pt'+(e>1?'s':'')}),
-   h('button',{type:'button',textContent:'Je l’ai fait',onclick:()=>{const bc={bonus:1,id:c.id,title:c.title,room:c.room,e};if(who)setBonus(bc,who);else if(ME&&peopleNames().includes(ME))setBonus(bc,ME);else askWho(bc)}})))});
+   h('button',{type:'button',class:BFLASH===c.id?'okflash':'',textContent:BFLASH===c.id?'✔ Fait !':'Je l’ai fait',onclick:()=>{flashBtn(c.id);const bc={bonus:1,id:c.id,title:c.title,room:c.room,e};if(who)setBonus(bc,who);else if(ME&&peopleNames().includes(ME))setBonus(bc,ME);else askWho(bc)}})))});
  if(who){
   const R=S.chores.filter(c=>!c.bonus&&!c.track&&!c.once).sort((a,z)=>(roomN(a.room)+a.title).localeCompare(roomN(z.room)+z.title));
   const sel=h('select',{'aria-label':'Tâche faite en plus',style:'flex:1;min-width:0'},h('option',{value:'',textContent:'➕ J’ai fait une autre tâche…'}));
@@ -752,7 +754,7 @@ const bonusBlock=(box,sec,who)=>{
   Object.values(G).forEach(g=>sel.append(g));
   if(R.some(c=>c.id===EXTRA_SEL))sel.value=EXTRA_SEL;
   sel.addEventListener('change',()=>{EXTRA_SEL=sel.value});
-  box.append(h('div',{class:'row'},sel,h('button',{type:'button',textContent:'Valider',onclick:()=>{const c=S.chores.find(x=>x.id===sel.value);if(!c)return;EXTRA_SEL='';setBonus({bonus:1,id:c.id,title:c.title+' (en plus)',room:c.room,e:Math.max(1,+c.effort||1)},who)}})));
+  box.append(h('div',{class:'row'},sel,h('button',{type:'button',textContent:'Valider',class:BFLASH==='sel'?'okflash':'',onclick:()=>{const c=S.chores.find(x=>x.id===sel.value);if(!c)return;EXTRA_SEL='';flashBtn('sel');setBonus({bonus:1,id:c.id,title:c.title+' (en plus)',room:c.room,e:Math.max(1,+c.effort||1)},who)}})));
  }
 };
 const dd=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
@@ -813,7 +815,7 @@ const renderChoresList=()=>{
 
 /* ===== Retards, flamme, paliers ===== */
 const LATE_FROM='2026-12-07';
-S.hist={};S.refus={};S.bilans={};S.sugg={};S.rewards={};S.extra=7;S.streak={};S.ld={};let PV=0;const WC={};
+S.hist={};S.refus={};S.bilans={};S.sugg={};S.rewards={};S.extra=1;S.streak={};S.ld={};let PV=0;const WC={};
 const withWeek=(sh,fn)=>{const o=[now,wk,wn,absWeek,LOAD];now=new Date(o[0]);now.setDate(now.getDate()+7*sh);wk=key(dayOf(0));wn=calcWn(now);absWeek=calcAbs();try{return fn()}finally{[now,wk,wn,absWeek,LOAD]=o}};
 const weekOcc=sh=>{const c=WC[sh];if(c&&c.v===PV)return c.o;const o=S.chores.length?withWeek(sh,()=>occs().map(x=>{const w=!x.tg&&S.swaps[x.k];return w&&w.to?{...x,who:w.to,orig:x.who,swap:w,date:key(dayOf(x.d)),sh}:{...x,date:key(dayOf(x.d)),sh}})):[];WC[sh]={v:PV,o};return o};
 const allDone=()=>({...S.hist,...S.done});
@@ -974,7 +976,7 @@ const renderGKids=()=>{
   const box=h('div',{style:'margin:8px 0 14px'},h('div',{class:'row',style:'border:0'},chip(n),h('span',{class:'t',textContent:'🔥 '+fl+(fl>1?' jours':' jour')}),
    h('span',{class:'day',textContent:st&&st.pl>0?st.pct+' % · '+st.ea+' / '+st.base+' pts':'semaine sans enfants'})));
   if(st&&st.pl>0){
-   box.append(mkBar(st.pct,n+' : '+st.pct+' % de l’objectif de la semaine'),h('div',{class:'day',textContent:'Socle '+st.pl+' pts + initiative '+st.ex+' pts (tâches bonus) = 100 %'}),h('div',{class:'day',textContent:goalTxt(st.pct)}));
+   box.append(mkBar(st.pct,n+' : '+st.pct+' % de l’objectif de la semaine',st),barLegend(st),h('div',{class:'day',textContent:'Socle '+st.pl+' pts + initiative '+st.ex+' pts ('+st.pd+' jour'+(st.pd>1?'s':'')+' de présence, tâches bonus) = 100 %'}),h('div',{class:'day',textContent:goalTxt(st.pct)}));
   }
   bilReminder(n,box);
   b.append(box);
@@ -989,12 +991,24 @@ const renderLate=()=>{
 const earnedOn=(n,a,z)=>Object.values(allDone()).filter(d=>d.date>=a&&d.date<=z&&(d.by===n||(d.with||[]).includes(n))).reduce((s,d)=>s+(+d.pts||0),0);
 const weekRange=sh=>withWeek(sh,()=>[key(dayOf(0)),key(dayOf(6))]);
 const kidWeek=(n,sh)=>{const q=S.people.find(x=>x.name===n);return !!q&&withWeek(sh,()=>[0,1,2,3,4,5,6].filter(d=>presentOn(q,d)).length>=4)};
-const wkStat=(n,sh)=>{const [a,b]=weekRange(sh),DD=allDone(),pl=weekOcc(sh).filter(o=>o.who===n&&!(DD[o.k]&&DD[o.k].excused)).reduce((s,o)=>s+o.e,0),ea=earnedOn(n,a,b),ex=Math.max(0,+S.extra||0),base=pl>0?pl+ex:0;return {a,b,pl,ex,base,ea,pct:base>0?Math.max(0,Math.floor(100*ea/base)):null}};
+const wkStat=(n,sh)=>{const [a,b]=weekRange(sh),DD=allDone(),pl=weekOcc(sh).filter(o=>o.who===n&&!(DD[o.k]&&DD[o.k].excused)).reduce((s,o)=>s+o.e,0),ea=earnedOn(n,a,b),qq=S.people.find(x=>x.name===n),pd=qq?withWeek(sh,()=>[0,1,2,3,4,5,6].filter(d=>presentOn(qq,d)).length):0,ex=Math.round(Math.max(0,+S.extra||0)*pd*10)/10,base=pl>0?pl+ex:0,eb=Object.values(DD).filter(d=>d.date>=a&&d.date<=b&&d.bonus&&!d.excused&&(d.by===n||(d.with||[]).includes(n))).reduce((s,d)=>s+Math.max(0,+d.pts||0),0),rem=weekOcc(sh).filter(o=>o.who===n&&!DD[o.k]).reduce((s,o)=>s+o.e,0),proj=base>0?Math.max(0,Math.floor(100*(ea+rem)/base)):null;return {a,b,pl,ex,pd,base,ea,eb,rem,proj,pct:base>0?Math.max(0,Math.floor(100*ea/base)):null}};
 const tierOf=v=>v>=150?['b3','150 % et plus','bonus']:v>=125?['b2','125 %','bonus']:v>=110?['b1','110 %','bonus']:v>=100?['ok','100 %','ok']:v>=80?['m1','moins de 100 %','malus']:v>=60?['m2','moins de 80 %','malus']:['m3','moins de 60 %','malus'];
 const nextGoal=v=>v>=150?null:v>=125?150:v>=110?125:v>=100?110:100;
 const goalTxt=v=>{const t=tierOf(v),nx=nextGoal(v);return (nx?(nx===100?'Objectif : 100 % pour éviter le malus':'Prochain bonus : '+nx+' %'):'Bonus maximum atteint')+' · '+(t[2]==='ok'?'objectif atteint, ni bonus ni malus':t[2]==='bonus'?'palier bonus '+t[1]:'pour l’instant sous 100 % (malus : '+t[1]+')')};
 const barScale=v=>Math.max(0,Math.min(150,v))/150*100;
-const mkBar=(v,label)=>{const bar=h('div',{class:'wbar',role:'img','aria-label':label},h('i',{style:'width:'+barScale(v)+'%'}));[60,80,110,125].forEach(m=>bar.append(h('span',{class:'wmark',style:'left:'+barScale(m)+'%'})));bar.append(h('span',{class:'wmark goal',style:'left:'+barScale(100)+'%'}));return bar};
+const mkBar=(v,label,st)=>{
+ const bar=h('div',{class:'wbar',role:'img','aria-label':label});
+ if(st&&st.base>0){
+  const pb=Math.max(0,(st.ea-st.eb)*100/st.base),pn=st.eb*100/st.base,pr=Math.max(0,st.rem*100/st.base),x0=0,x1=barScale(pb),x2=barScale(pb+pn),x3=barScale(pb+pn+pr);
+  bar.append(h('i',{style:'left:0;width:'+x1+'%;background:var(--a3)',title:'Tâches du planning'}),h('i',{style:'left:'+x1+'%;width:'+(x2-x1)+'%;background:var(--a1)',title:'Tâches bonus'}),h('i',{class:'proj',style:'left:'+x2+'%;width:'+(x3-x2)+'%',title:'Reste à faire au planning'}));
+ }else bar.append(h('i',{style:'left:0;width:'+barScale(v)+'%;background:var(--a3)'}));
+ [60,80,110,125].forEach(m=>bar.append(h('span',{class:'wmark',style:'left:'+barScale(m)+'%'})));bar.append(h('span',{class:'wmark goal',style:'left:'+barScale(100)+'%'}));return bar};
+const barLegend=st=>{
+ if(!st||!(st.base>0))return '';
+ const sw=(c,t,x)=>h('span',{style:'display:inline-flex;align-items:center;gap:5px;margin-right:12px;white-space:nowrap'},h('span',{class:x||'',style:'display:inline-block;width:12px;height:12px;border-radius:3px;background:'+c}),t);
+ const pt=tierOf(st.proj),projTxt=st.rem>0?'Projection : si tout le planning de la semaine est fait (+'+st.rem+' pt'+(st.rem>1?'s':'')+'), tu atteins '+st.proj+' % → '+(pt[2]==='ok'?'objectif atteint, ni bonus ni malus':(pt[2]==='bonus'?'bonus ':'malus ')+pt[1]):'Tout le planning de la semaine est fait.';
+ return h('div',{style:'margin:2px 0 6px'},h('div',{class:'day'},sw('var(--a3)','Planning : '+(st.ea-st.eb)+' pt'+(Math.abs(st.ea-st.eb)>1?'s':'')),sw('var(--a1)','Bonus : '+st.eb+' pt'+(st.eb>1?'s':'')),sw('repeating-linear-gradient(45deg,color-mix(in srgb,var(--a3) 45%,transparent) 0 3px,transparent 3px 6px)','Reste du planning','')),h('div',{class:'day',textContent:projTxt}));
+};
 const REW0={
  Nolann:{b1:"+30 min de temps d'écran la semaine d'après",b2:"+45 min de temps d'écran et +2,50 € d'argent de poche la semaine d'après",b3:"+60 min de temps d'écran et +5 € d'argent de poche la semaine d'après",m1:"-30 min de temps d'écran la semaine d'après",m2:"-45 min de temps d'écran la semaine d'après",m3:"-60 min de temps d'écran la semaine d'après"},
  Lhasa:{b1:"+2,50 € d'argent de poche la semaine d'après",b2:"+5 € d'argent de poche la semaine d'après",b3:"Tu choisis un repas plaisir la semaine d'après",m1:"Téléphone posé à 21h30 le week-end la semaine d'après",m2:"Téléphone posé à 20h en semaine la semaine d'après",m3:"Téléphone posé à 19h en semaine la semaine d'après"},
@@ -1045,7 +1059,7 @@ const renderWeekBox=n=>{
  if(kidWeek(n,0)){
   const st=wkStat(n,0);
   if(st.pl>0){
-   b.append(h('p',{textContent:'Cette semaine : '+st.pct+' % ('+st.ea+' / '+st.base+' pts)'}),mkBar(st.pct,st.pct+' % de l’objectif de la semaine'),h('div',{class:'day',textContent:'100 % = '+st.pl+' pts de tâches du jour (socle) + '+st.ex+' pts de tâches bonus à ton initiative'}),h('div',{class:'day',textContent:goalTxt(st.pct)}));
+   b.append(h('p',{textContent:'Cette semaine : '+st.pct+' % ('+st.ea+' / '+st.base+' pts)'}),mkBar(st.pct,st.pct+' % de l’objectif de la semaine',st),barLegend(st),h('div',{class:'day',textContent:'100 % = '+st.pl+' pts de tâches du jour (socle) + '+st.ex+' pts de tâches bonus à ton initiative ('+st.pd+' jour'+(st.pd>1?'s':'')+' de présence)'}),h('div',{class:'day',textContent:goalTxt(st.pct)}));
   }
  }
  const bl=bilanOf(n);
@@ -1085,13 +1099,13 @@ const renderKids=()=>{renderBilList();renderRefus();
   b.append(h('div',{class:'row'},chip(n),h('span',{class:'t',textContent:'🔥 '+flameOf(n)+' j'}),
    h('span',{class:'day',textContent:st&&st.pl>0?'cette semaine '+st.pct+' %':'semaine sans enfants'}),
    bl?h('span',{class:'day',textContent:'dernier bilan '+bl.pct+' % → '+(bl.pardoned?'malus annulé':bl.tier[2]==='ok'?'objectif atteint':(bl.tier[2]==='bonus'?'bonus ':'malus ')+bl.tier[1])}):''));
-  if(st&&st.pl>0){const d=h('details',{open:true,style:'margin:0 0 12px 8px'},h('summary',{style:'cursor:pointer',textContent:'Avancement : '+st.ea+' / '+st.base+' pts ('+st.pct+' %)'}),mkBar(st.pct,n+' : '+st.pct+' % de l’objectif'),ladder(n,st));b.append(d)}
+  if(st&&st.pl>0){const d=h('details',{open:true,style:'margin:0 0 12px 8px'},h('summary',{style:'cursor:pointer',textContent:'Avancement : '+st.ea+' / '+st.base+' pts ('+st.pct+' %)'}),mkBar(st.pct,n+' : '+st.pct+' % de l’objectif',st),barLegend(st),ladder(n,st));b.append(d)}
  });
 };
 const renderRewards=()=>{
  const b=$('rewBody');if(!b||b.contains(document.activeElement))return;b.textContent='';
- {const inp=h('input',{type:'number',min:0,max:30,value:S.extra,style:'width:5em','aria-label':'Points de tâches bonus à ajouter pour atteindre 100 %',onchange:ev=>wrap(()=>{const v=Math.max(0,Math.min(30,+ev.target.value||0));S.extra=v;return col('config').doc('bonusbase').set({kind:'bonusbase',extra:v})})});
-  b.append(h('label',{class:'opt',style:'display:block;margin:8px 0 14px'},'Points d’initiative pour atteindre 100 % (tâches bonus à ajouter au socle des tâches du jour) : ',inp))}
+ {const inp=h('input',{type:'number',min:0,max:5,value:S.extra,step:0.5,style:'width:5em','aria-label':'Points d’initiative par jour de présence',onchange:ev=>wrap(()=>{const v=Math.max(0,Math.min(5,+ev.target.value||0));S.extra=v;return col('config').doc('bonusbase').set({kind:'bonusbase',perDay:v})})});
+  b.append(h('label',{class:'opt',style:'display:block;margin:8px 0 14px'},'Points d’initiative par jour de présence de l’enfant (tâches bonus à ajouter au socle ; 1 par défaut, donc 7 pour une semaine complète) : ',inp))}
  const ks=S.people.filter(q=>q.role==='ado');
  if(!ks.length)b.append(h('p',{class:'empty',textContent:'Aucun enfant dans la famille.'}));
  ks.forEach(q=>{
@@ -1103,7 +1117,7 @@ const renderRewards=()=>{
 const renderChores=()=>{
  renderChoresList();
  const b=$('choresBody');b.textContent='';
- OCC=S.chores.length?occs():[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();renderHist();setTimeout(saveStreaks,0);setTimeout(saveBilans,0);
+ OCC=S.chores.length?occs().map(x=>{const w=!x.tg&&S.swaps[x.k];return w&&w.to?{...x,who:w.to,orig:x.who,swap:w}:x}):[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();renderHist();setTimeout(saveStreaks,0);setTimeout(saveBilans,0);
  if(!S.chores.length){b.append(h('p',{class:'empty',textContent:admin?'Aucune tâche pour le moment. Ajoute la première ci-dessous.':'Aucune tâche pour le moment.'}));return}
  const O=OCC.filter(x=>x.d===T).filter((x,i,a)=>!x.tg||a.findIndex(y=>y.k===x.k)===i);if(!O.length&&S.chores.length)b.append(h('p',{class:'empty',textContent:'Aucune tâche prévue aujourd’hui.'}));
  const sm=S.people.filter(p=>presentOn(p,T)&&capOf(p,T)>0).map(p=>p.name+' '+(LOAD[p.name+'|'+todayKey]||0)+'/'+capOf(p,T));
@@ -1439,7 +1453,7 @@ if(admin)setTimeout(async()=>{try{const c=new Date(now);c.setDate(c.getDate()-56
 col('shopping').onSnapshot(s=>{S.shop=rows(s);renderShop()},err);
 col('events').onSnapshot(s=>{S.events=rows(s);renderEvents();renderPerson()},err);
 col('people').onSnapshot(s=>{S.people=rows(s);PV++;S.ld.people=1;renderPeople();renderForm();renderTabs();renderChores();renderRewards()},err);
-col('config').onSnapshot(s=>{const g=s.docs.find(d=>d.id==='garde');FLIP=!!(g&&g.data().flip);$('cFlip').checked=FLIP;S.rooms=s.docs.filter(d=>d.data().kind==='room').map(d=>({id:d.id,...d.data()}));S.rewards={};S.pardon={};S.extra=7;S.ctl=20;S.abs=[];s.docs.forEach(d=>{const x=d.data();if(x.kind==='pardon'&&x.person&&x.week)S.pardon[x.person+'|'+x.week]=1;if(x.kind==='absence'&&x.person&&x.from&&x.to)S.abs.push({id:d.id,...x});if(x.kind==='reward'&&x.person)S.rewards[x.person]=x;if(d.id==='bonusbase'&&x.extra>=0)S.extra=+x.extra;if(d.id==='control'&&x.pct>=0)S.ctl=+x.pct});S.abs.sort((a,z)=>a.from<z.from?-1:1);PV++;S.ld.config=1;renderRooms();renderForm();renderChores();renderRewards()},err);
+col('config').onSnapshot(s=>{const g=s.docs.find(d=>d.id==='garde');FLIP=!!(g&&g.data().flip);$('cFlip').checked=FLIP;S.rooms=s.docs.filter(d=>d.data().kind==='room').map(d=>({id:d.id,...d.data()}));S.rewards={};S.pardon={};S.extra=1;S.ctl=20;S.abs=[];s.docs.forEach(d=>{const x=d.data();if(x.kind==='pardon'&&x.person&&x.week)S.pardon[x.person+'|'+x.week]=1;if(x.kind==='absence'&&x.person&&x.from&&x.to)S.abs.push({id:d.id,...x});if(x.kind==='reward'&&x.person)S.rewards[x.person]=x;if(d.id==='bonusbase'&&x.perDay>=0)S.extra=+x.perDay;if(d.id==='control'&&x.pct>=0)S.ctl=+x.pct});S.abs.sort((a,z)=>a.from<z.from?-1:1);PV++;S.ld.config=1;renderRooms();renderForm();renderChores();renderRewards()},err);
 })();
 </script>
 </body>
