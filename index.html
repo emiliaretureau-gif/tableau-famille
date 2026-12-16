@@ -522,6 +522,8 @@ const daysOf=c=>Array.isArray(c.days)?c.days:c.day>=0?[c.day]:[];
 const capOf=(p,d)=>{const base=p.cap===undefined||p.cap===''||!Number.isFinite(+p.cap)?5:+p.cap;
  if(Array.isArray(p.caps)&&p.caps.length===7){if(d===undefined)return Math.max(...p.caps.map(Number));const v=+p.caps[d];return Number.isFinite(v)?v:base}
  return base};
+const REALD=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const chLo=c=>c.from!=null?c.from:(c.start===REALD?c.start+1:c.start);
 const dnum=d=>{const x=dayOf(d);return Math.floor(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/864e5)};
 const wk53=y=>{const t=new Date(Date.UTC(y,11,28));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)===53};
 /* compteur de semaines : garde la même parité que le numéro de semaine, même après une année à 53 semaines */
@@ -548,6 +550,7 @@ const occsRaw=()=>{
  const load={},L=(n,dk)=>load[n+'|'+dk]||0,items=[],out=[],ALLD=[0,1,2,3,4,5,6];
  S.chores.forEach(c=>{
   if(c.bonus||c.track)return;
+  if(chLo(c)>REALD)return;
   if((c.weeks==='even'&&wn%2)||(c.weeks==='odd'&&!(wn%2)))return;
   const D=daysOf(c),all=!D.length||D.length===7,e=Math.max(1,+c.effort||1);
   if(c.everyW){const ew=Math.max(1,+c.everyW),df=absWeek-(c.startW||0);if(((df%ew)+ew)%ew===0)items.push({c,k:c.id+'_'+wk,days:D.length?D:ALLD,once:1,flex:1,occ:Math.round(df/ew),e});return}
@@ -647,7 +650,10 @@ const occsRaw=()=>{
 const occs=()=>{
  let out=occsRaw();
  const cb={};S.chores.forEach(c=>{cb[c.id]=c});
- out=out.filter(x=>{const c=cb[x.id],lo=c&&(c.from!=null?c.from:(c.start===dnum(T)?c.start+1:c.start));return !(lo!=null&&dnum(x.d)<lo)});
+ out=out.filter(x=>{const c=cb[x.id],lo=c&&chLo(c);return !(lo!=null&&dnum(x.d)<lo)});
+ const DD=allDone(),w6=key(dayOf(6)),mv=(x,d)=>{const all=x.label==='chaque jour';return {...x,d,label:all?x.label:LAB[d].slice(0,3)+'.',now:d===T,hide:all&&d!==T,o:all?-1:d}};
+ /* une tâche de la semaine déjà faite reste au jour où elle a été faite */
+ out=out.map(x=>{if(x.tg||x.k!==x.id+'_'+wk)return x;const dn=DD[x.k];if(!dn||!dn.date||dn.excused||dn.date<wk||dn.date>w6)return x;const d=(new Date(dn.date+'T12:00:00').getDay()+6)%7;return d===x.d?x:mv(x,d)});
  if(!S.plans)return out;
  const fz={},fd={};
  for(let i=0;i<7;i++){const dt=key(dayOf(i));if(dt<=todayKey&&S.plans[dt]){fd[i]=1;S.plans[dt].forEach(e=>{(fz[e.k]=fz[e.k]||[]).push(e)})}}
@@ -668,7 +674,7 @@ const PLW=new Set();
 const ensurePlan=()=>{
  if(!S.ld.config||!S.ld.chores||!S.ld.people||!S.chores.length||!S.people.length||S.plans[todayKey]||PLW.has(todayKey)||wk!==key(dayOf(0)))return;
  PLW.add(todayKey);
- const its=occsRaw().filter(x=>x.d===T&&!x.hide&&x.who!==undefined);
+ const its=occs().filter(x=>x.d===T&&!x.hide&&x.who!==undefined);
  S.plans[todayKey]=its.map(x=>({k:x.k,who:x.who,d:x.d,tg:!!x.tg}));
  PV++;
  col('config').doc('plan_'+todayKey).set({kind:'plan',date:todayKey,items:its.map(x=>[x.k,x.who,x.d,x.tg?1:0].join('¦'))}).catch(()=>{PLW.delete(todayKey);delete S.plans[todayKey]});
