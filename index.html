@@ -90,6 +90,7 @@ fieldset span{display:flex;flex-wrap:wrap;gap:4px 14px}
 .bar i{display:block;height:100%;background:var(--tc,var(--a3))}
 #challenge{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
 #chBoard,#chHistSec{--c:var(--a4)}
+.tier{text-align:center}.t-b1{background:color-mix(in srgb,#2e9d5b 22%,var(--panel))}.t-b2{background:color-mix(in srgb,#2e9d5b 42%,var(--panel))}.t-b3{background:color-mix(in srgb,#e0a800 50%,var(--panel))}.t-ok{background:color-mix(in srgb,#5b8def 20%,var(--panel))}.t-m1{background:color-mix(in srgb,#f08c00 28%,var(--panel))}.t-m2{background:color-mix(in srgb,#e8590c 42%,var(--panel))}.t-m3{background:color-mix(in srgb,#d6293e 50%,var(--panel))}.tnone{text-align:center;color:var(--mute)}
 #chHistSec{grid-column:1/-1}
 #chCtl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -140,21 +141,21 @@ dialog h2{font-size:1.25em}
 <nav id="tabs" role="tablist" aria-label="Vues"></nav>
 <main id="global">
 <section id="meals"><h2>🍽️ Repas de la semaine</h2><div id="mealsBody"></div></section>
-<section id="shop"><h2>Liste de courses</h2><div id="shopBody"></div><form id="shopForm">
-<input type="text" id="sName" placeholder="Il manque quoi ?" aria-label="Article à ajouter" required><button>Ajouter</button></form>
-<form id="clearForm"><button type="button" class="ghost" id="clearBtn" style="font-size:.9em">Retirer les articles cochés</button></form></section>
+<section id="chores"><h2>Tâches du jour</h2><div id="choresBody"></div></section>
 <section id="events"><h2>À ne pas oublier</h2><div id="eventsBody"></div><form id="eventForm" hidden>
 <input type="text" id="eTitle" placeholder="Rendez-vous, anniversaire…" aria-label="Rappel" required>
 <input type="date" id="eDate" aria-label="Date" required>
 <input type="text" id="eWho" placeholder="Pour qui ?" aria-label="Pour qui" size="8">
 <button>Ajouter</button></form></section>
-<section id="ctrlAlert" hidden><h2>🛡️ Contrôle parental</h2><div id="ctrlAlertBody"></div></section>
-<section id="chores"><h2>Tâches du jour</h2><div id="choresBody"></div></section>
 <section id="late" hidden><h2 id="lateSum">À rattraper</h2><p class="day">Orange : oubliée hier. Rouge : en retard depuis 2 jours ou plus. Une tâche rouge d’un enfant peut être faite par n’importe qui : celui qui la fait gagne les points et l’enfant responsable perd 10 points.</p><div id="lateBody"></div></section>
+<section id="ctrlAlert" hidden><h2>🛡️ Contrôle parental</h2><div id="ctrlAlertBody"></div></section>
+<section id="shop"><h2>Liste de courses</h2><div id="shopBody"></div><form id="shopForm">
+<input type="text" id="sName" placeholder="Il manque quoi ?" aria-label="Article à ajouter" required><button>Ajouter</button></form>
+<form id="clearForm"><button type="button" class="ghost" id="clearBtn" style="font-size:.9em">Retirer les articles cochés</button></form></section>
 <section id="bonus" hidden><h2>⭐ Tâches bonus</h2><p class="day">Personne n’est désigné. Si tu en fais une, tu gagnes des points en plus.</p><div id="bonusBody"></div></section>
 <section id="track" hidden><details id="trackDet"><summary id="trackSum"></summary><p class="day">Rien d’obligatoire. Si tu as de l’énergie, pense à l’une d’elles.</p><div id="trackBody"></div></details></section>
 <section id="sugg"><h2 id="suggTitle">💡 Proposer une tâche bonus</h2><p class="day">Une idée de petite tâche en plus ? Propose-la ici. Un parent la valide et fixe ses points.</p><div id="suggForm"></div><div id="suggBody"></div></section>
-<section id="gKids" hidden><h2>🔥 Paliers de la semaine</h2><div id="gKidsBody"></div></section>
+<section id="gKids" hidden><h2>🎁 Paliers de la semaine</h2><div id="gKidsBody"></div></section>
 <section id="histG" style="grid-column:1/-1"><details id="histGDet"><summary>📅 Historique par jour</summary><div id="histGBody"></div></details></section>
 <section id="absSec"><h2>🤒 Absences imprévues</h2><p class="day">Maladie, déplacement, pas à la maison : la personne ne reçoit plus de tâches sur ces jours (à partir d’aujourd’hui).</p><div id="absBody"></div><form id="absForm" hidden></form></section>
 </main>
@@ -198,7 +199,7 @@ dialog h2{font-size:1.25em}
 <label class="opt" style="margin-top:12px"><input type="checkbox" id="cFlip">Vacances : inverser les semaines de garde</label></section>
 </main>
 <main id="person" hidden>
-<section id="pWeek" hidden><h2>🔥 Ma semaine</h2><div id="pWeekBody"></div></section>
+<section id="pWeek" hidden><h2>🎁 Ma semaine</h2><div id="pWeekBody"></div></section>
 <section id="pLate" hidden><h2>À rattraper</h2><div id="pLateBody"></div></section>
 <section id="pSugg"><h2>💡 Proposer une tâche bonus</h2><p class="day">Une idée de petite tâche en plus ? Propose-la ici. Un parent la valide et fixe ses points.</p><div id="pSuggForm"></div><div id="pSuggBody"></div></section>
 <section id="pChores"><h2 id="pTitle"></h2><p id="pSub" class="day"></p><div class="bar" id="pBar" hidden><i></i></div><div id="pBody"></div></section>
@@ -225,8 +226,8 @@ dialog h2{font-size:1.25em}
 <details class="rl" open><summary>1. Vue d’ensemble</summary>
 <ul>
 <li><b>Global</b> : repas de la semaine, paliers de la semaine des enfants, tâches du jour, tâches à rattraper, tâches bonus, rappel des tâches de suivi, liste de courses, événements.</li>
-<li><b>Un onglet par personne</b> : ses tâches de la semaine, ses événements, et pour les enfants la flamme, la progression et le bilan.</li>
-<li><b>Challenge</b> : points par semaine, mois et année, flamme et paliers des enfants.</li>
+<li><b>Un onglet par personne</b> : ses tâches de la semaine, ses événements, et pour les enfants la progression et le bilan.</li>
+<li><b>Challenge</b> : points par semaine, mois et année, et paliers des enfants.</li>
 <li><b>Suivi</b> : les tâches sans date fixe, avec un rappel discret.</li>
 <li><b>Paramétrage</b> (administrateurs) : tâches, pièces, famille, récompenses.</li>
 <li><b>Cet appareil</b> : on choisit qui l’utilise en haut de page. Les tâches cochées comptent alors pour cette personne. Sur la tablette partagée, l’appli demande « qui l’a fait ? » à chaque fois.</li>
@@ -293,7 +294,7 @@ dialog h2{font-size:1.25em}
 <li>Si une tâche quotidienne est faite aujourd’hui, les retards plus anciens de cette même tâche disparaissent. Pour une tâche répétée, seul le retard le plus ancien est affiché.</li>
 <li>Une tâche <b>rouge d’un enfant</b> peut être faite par n’importe qui : celui qui la fait gagne les points, et si ce n’est pas l’enfant responsable, celui-ci perd <b>10 points</b>. Décocher la tâche rend les points et annule la pénalité.</li>
 <li>Pour un adulte, une tâche en retard reste visible en orange puis rouge, sans reprise ni pénalité.</li>
-<li>Le bouton <b>Pas nécessaire</b> (disponible pour tout le monde, sur chaque tâche et dans « À rattraper ») retire la tâche sans points ni pénalité : elle n’était pas sale, pas utile, ou la personne était malade. La tâche est notée « pas nécessaire » avec le nom de celui qui l’a indiquée, elle sort de la charge prévue de la semaine et ne casse pas la flamme. On peut décocher pour annuler.</li>
+<li>Le bouton <b>Pas nécessaire</b> (disponible pour tout le monde, sur chaque tâche et dans « À rattraper ») retire la tâche sans points ni pénalité : elle n’était pas sale, pas utile, ou la personne était malade. La tâche est notée « pas nécessaire » avec le nom de celui qui l’a indiquée, elle sort de la charge prévue de la semaine. On peut décocher pour annuler.</li>
 <li>Aucun retard n’est compté avant le 7 décembre 2026.</li>
 </ul></details>
 
@@ -303,34 +304,28 @@ dialog h2{font-size:1.25em}
 <li>Le lendemain, ses tâches non faites passent directement en rouge (« absent·e, à reprendre »). Les autres peuvent les reprendre et il perd 10 points par tâche reprise.</li>
 </ul></details>
 
-<details class="rl"><summary>8. Flamme 🔥</summary>
-<ul>
-<li>Pour les enfants uniquement. Un jour est « propre » quand <b>toutes</b> les tâches prévues ce jour-là sont faites <b>le jour même</b>.</li>
-<li>Un jour propre ajoute 1. Un jour avec une tâche non faite remet la flamme à 0. Un jour sans tâche ne change rien.</li>
-<li>La flamme affichée compte aussi aujourd’hui si tout est déjà fait.</li>
-<li>Une tâche excusée compte comme faite.</li>
-</ul></details>
 
-<details class="rl"><summary>9. Paliers hebdomadaires, bonus et malus 🎁</summary>
+
+<details class="rl"><summary>8. Paliers hebdomadaires, bonus et malus 🎁</summary>
 <ul>
 <li><b>Socle</b> : les tâches programmées de la semaine d’un enfant. <b>Initiative</b> : des points de tâches bonus (« clic bouton ») à ajouter, 1 par jour de présence de l’enfant (donc 7 pour une semaine complète, moins si l’enfant est absent), réglable dans Paramétrage. <b>100 % = socle + initiative</b>.</li>
 <li>Pourcentage = points gagnés (pénalités comprises) ÷ (socle + initiative), arrondi à l’entier inférieur, jamais en dessous de 0. Faire seulement le socle donne donc environ 70 %, soit un malus de niveau 2 : l’initiative fait partie de l’objectif.</li>
-<li>Exactement 100 % à 109 % : ni bonus ni malus.</li>
-<li><b>Malus</b> (sous 100 %) : niveau 1 de 80 à 99 %, niveau 2 de 60 à 79 %, niveau 3 sous 60 %.</li>
-<li><b>Bonus</b> (au-dessus de 100 %, grâce aux tâches bonus et aux reprises) : palier 1 dès 110 %, palier 2 dès 125 %, palier 3 dès 150 %.</li>
+<li>100 % à 114 % : ni bonus ni malus.</li>
+<li><b>Malus</b> (sous 100 %) : niveau 1 de 85 à 99 %, niveau 2 de 70 à 84 %, niveau 3 sous 70 %.</li>
+<li><b>Bonus</b> (au-dessus de 100 %, grâce aux tâches bonus et aux reprises) : palier 1 dès 115 %, palier 2 dès 135 %, palier 3 dès 160 %.</li>
 <li>Le bonus ou le malus s’applique <b>la semaine avec enfants suivante, semaine complète</b>, et s’affiche dans l’onglet de l’enfant avec les dates.</li>
 <li>Les textes se règlent par enfant dans Paramétrage, section « Récompenses et malus ». Vide = « à définir par les parents ».</li>
 <li>Aucun bilan n’est calculé pour les semaines avant le 7 décembre 2026.</li>
 </ul></details>
 
-<details class="rl"><summary>10. Pièces, couleurs et icônes</summary>
+<details class="rl"><summary>9. Pièces, couleurs et icônes</summary>
 <ul>
 <li>Chaque pièce a une icône, une couleur pastel (lisibilité des listes) et éventuellement des propriétaires.</li>
 <li>Les personnes ont une icône : Nell 🐝, Lhasa 🦩, Nolann 🐼. La chambre d’Ezio a le 🦊.</li>
 <li>Les pièces sans tâche sont listées en bas de la liste des tâches du Paramétrage.</li>
 </ul></details>
 
-<details class="rl" open><summary>11. Exemples (Given / When / Then)</summary>
+<details class="rl" open><summary>10. Exemples (Given / When / Then)</summary>
 
 <div class="gwt"><b>Reprise d’une tâche rouge</b>
 <p><span>Given</span> Nolann a « Aspi couloir » (1 pt) prévue lundi, et ne l’a pas faite.</p>
@@ -340,7 +335,7 @@ dialog h2{font-size:1.25em}
 <div class="gwt"><b>Rattrapage par l’enfant lui-même</b>
 <p><span>Given</span> la même tâche, rouge depuis lundi.</p>
 <p><span>When</span> Nolann la coche mercredi.</p>
-<p><span>Then</span> il gagne 1 pt, sans pénalité. Sa flamme reste à 0 pour le jour manqué.</p></div>
+<p><span>Then</span> il gagne 1 pt, sans pénalité.</p></div>
 
 <div class="gwt"><b>Orange puis rouge</b>
 <p><span>Given</span> une tâche d’un enfant prévue lundi et non faite, enfant présent toute la semaine.</p>
@@ -357,10 +352,7 @@ dialog h2{font-size:1.25em}
 <p><span>When</span> un parent ajoute « Nell · Maladie · du mercredi au vendredi ».</p>
 <p><span>Then</span> dès mercredi Nell n’a plus de tâches (reprises par les autres), son objectif de la semaine baisse en conséquence, et mardi reste inchangé.</p></div>
 
-<div class="gwt"><b>Flamme</b>
-<p><span>Given</span> Nell a 3 tâches lundi, aucune mardi et 2 mercredi.</p>
-<p><span>When</span> elle fait tout lundi, rien mardi (aucune tâche) et en oublie une mercredi.</p>
-<p><span>Then</span> flamme à 1 le lundi, 1 le mardi (rien ne change), puis 0 le mercredi soir.</p></div>
+
 
 <div class="gwt"><b>Palier de la semaine</b>
 <p><span>Given</span> Nell a un socle de 18 pts et 7 pts d’initiative (objectif 25 pts) et un texte saisi pour le malus 1.</p>
@@ -377,7 +369,7 @@ dialog h2{font-size:1.25em}
 <div class="gwt"><b>Pénalité qui fait baisser le palier</b>
 <p><span>Given</span> objectif 25 pts, 22 pts gagnés (88 %).</p>
 <p><span>When</span> un autre reprend une de ses tâches : −10 pts.</p>
-<p><span>Then</span> 12 pts sur 25 = 48 %, donc malus 3 (moins de 60 %).</p></div>
+<p><span>Then</span> 12 pts sur 25 = 48 %, donc malus 3 (moins de 70 %).</p></div>
 
 <div class="gwt"><b>Tâche faite ensemble</b>
 <p><span>Given</span> « Nettoyer la chambre » : Emilia et Martin ensemble, 3 pts chacun.</p>
@@ -402,7 +394,7 @@ dialog h2{font-size:1.25em}
 <div class="gwt"><b>Tâche pas nécessaire</b>
 <p><span>Given</span> « Nettoyer le miroir » (1 pt) est prévu pour Nolann, mais le miroir est propre.</p>
 <p><span>When</span> il clique sur « Pas nécessaire ».</p>
-<p><span>Then</span> la tâche est notée « pas nécessaire · Nolann », sans points ni pénalité. Le point sort de son objectif de la semaine, et sa flamme n’est pas cassée.</p></div>
+<p><span>Then</span> la tâche est notée « pas nécessaire · Nolann », sans points ni pénalité. Le point sort de son objectif de la semaine.</p></div>
 </details>
 
 <details class="rl"><summary>12. Limites connues</summary>
@@ -418,7 +410,7 @@ dialog h2{font-size:1.25em}
 <section id="chBoard"><h2>🏆 Challenge</h2><div id="chCtl"></div><div id="chBars"></div></section>
 <section id="chBil" hidden><details open><summary style="cursor:pointer;font-weight:700;font-size:1.25em">📜 Paliers atteints et récompenses</summary><p class="day">Le palier de chaque semaine d’enfants est gardé ici. Les parents cochent quand le bonus ou le malus a été appliqué.</p><div id="chBilBody"></div></details></section>
 <section id="chRefus" hidden><details open><summary style="cursor:pointer;font-weight:700;font-size:1.25em">✋ Contrôle des parents : tâches refusées</summary><p class="day">Quand un parent estime qu’une tâche (prévue ou bonus) n’est pas faite ou mal faite, il la refuse : les points sont retirés et la tâche est à refaire. Le nombre de refus est suivi ici.</p><div id="chRefusBody"></div></details></section>
-<section id="chKids" hidden><h2>🔥 Flamme et paliers</h2><div id="chKidsBody"></div></section>
+<section id="chKids" hidden><h2>🎁 Paliers des enfants</h2><div id="chKidsBody"></div></section>
 <section id="chHistSec"><h2>Historique</h2><div id="chHist" class="tblw"></div></section>
 </main>
 <dialog id="whoDlg" aria-labelledby="whoTitle"><h2 id="whoTitle"></h2><div id="whoBtns"></div><button type="button" class="ghost" id="whoCancel" style="font-size:1em">Annuler</button></dialog>
@@ -871,13 +863,15 @@ const leaveLeft=n=>{
  lateItems().forEach(o=>{if(o.who===n&&o.level==='orange')seen.add(o.k)});
  return seen.size;
 };
+/* tâche quotidienne (tous les jours, sans jour précis) : elle revient le lendemain, donc jamais « à rattraper » */
+const isDaily=id=>{const c=S.chores.find(x=>x.id===id);if(!c||c.everyW||c.once||(+c.every||1)>1)return false;const n=(c.days||[]).length;return n===0||n===7};
 const lateItems=()=>{
  const D=allDone(),all=[...weekOcc(-1),...weekOcc(0)],mx={};
  all.forEach(o=>{if(D[o.k]&&(!mx[o.id]||o.date>mx[o.id]))mx[o.id]=o.date});
  const seen={},out=[],byId={};
  all.forEach(o=>{(byId[o.id]=byId[o.id]||[]).push(o)});
  const renewed=o=>{const nx=(byId[o.id]||[]).filter(x=>x.date>o.date).sort((a,z)=>a.date.localeCompare(z.date))[0];return !!nx&&nx.date<=todayKey&&dayDiff(nx.date,o.date)>=2};
- all.filter(o=>o.date<todayKey&&o.date>=LATE_FROM&&!D[o.k]&&!(mx[o.id]&&mx[o.id]>=o.date)&&!renewed(o)).sort((a,z)=>a.date.localeCompare(z.date)).forEach(o=>{
+ all.filter(o=>!isDaily(o.id)&&o.date<todayKey&&o.date>=LATE_FROM&&!D[o.k]&&!(mx[o.id]&&mx[o.id]>=o.date)&&!renewed(o)).sort((a,z)=>a.date.localeCompare(z.date)).forEach(o=>{
   const sk=o.tg&&o.tg.length>1?o.k:o.id+'|'+o.who;if(seen[sk])return;seen[sk]=1;
   const age=dayDiff(todayKey,o.date);
   const away=age===1&&isKid(o.who)&&!presentToday(o.who),lv=age>=2||away?'red':'orange';
@@ -1012,8 +1006,8 @@ const renderGKids=()=>{
  const b=$('gKidsBody'),ks=peopleNames().filter(isKid);b.textContent='';
  $('gKids').hidden=!ks.length;
  ks.forEach(n=>{
-  const st=kidWeek(n,0)?wkStat(n,0):null,fl=flameOf(n);
-  const box=h('div',{style:'margin:8px 0 14px'},h('div',{class:'row',style:'border:0'},chip(n),h('span',{class:'t',textContent:'🔥 '+fl+(fl>1?' jours':' jour')}),
+  const st=kidWeek(n,0)?wkStat(n,0):null;
+  const box=h('div',{style:'margin:8px 0 14px'},h('div',{class:'row',style:'border:0'},chip(n),
    h('span',{class:'day',textContent:st&&st.pl>0?st.pct+' % · '+st.ea+' / '+st.base+' pts':'semaine sans enfants'})));
   if(st&&st.pl>0){
    box.append(mkBar(st.pct,n+' : '+st.pct+' % de l’objectif de la semaine',st),barLegend(st),h('div',{class:'day',textContent:'Socle '+st.pl+' pts + initiative '+st.ex+' pts ('+st.pd+' jour'+(st.pd>1?'s':'')+' de présence, tâches bonus) = 100 %'}),h('div',{class:'day',textContent:goalTxt(st.pct)}));
@@ -1032,17 +1026,17 @@ const earnedOn=(n,a,z)=>Object.values(allDone()).filter(d=>d.date>=a&&d.date<=z&
 const weekRange=sh=>withWeek(sh,()=>[key(dayOf(0)),key(dayOf(6))]);
 const kidWeek=(n,sh)=>{const q=S.people.find(x=>x.name===n);return !!q&&withWeek(sh,()=>[0,1,2,3,4,5,6].filter(d=>presentOn(q,d)).length>=4)};
 const wkStat=(n,sh)=>{const [a,b]=weekRange(sh),DD=allDone(),pl=weekOcc(sh).filter(o=>o.who===n&&!(DD[o.k]&&DD[o.k].excused)).reduce((s,o)=>s+o.e,0),ea=earnedOn(n,a,b),qq=S.people.find(x=>x.name===n),pd=qq?withWeek(sh,()=>[0,1,2,3,4,5,6].filter(d=>presentOn(qq,d)).length):0,ex=Math.round(Math.max(0,+S.extra||0)*pd*10)/10,base=pl>0?pl+ex:0,eb=Object.values(DD).filter(d=>d.date>=a&&d.date<=b&&d.bonus&&!d.excused&&(d.by===n||(d.with||[]).includes(n))).reduce((s,d)=>s+Math.max(0,+d.pts||0),0),rem=weekOcc(sh).filter(o=>o.who===n&&!DD[o.k]).reduce((s,o)=>s+o.e,0),proj=base>0?Math.max(0,Math.floor(100*(ea+rem)/base)):null;return {a,b,pl,ex,pd,base,ea,eb,rem,proj,pct:base>0?Math.max(0,Math.floor(100*ea/base)):null}};
-const tierOf=v=>v>=150?['b3','150 % et plus','bonus']:v>=125?['b2','125 %','bonus']:v>=110?['b1','110 %','bonus']:v>=100?['ok','100 %','ok']:v>=80?['m1','moins de 100 %','malus']:v>=60?['m2','moins de 80 %','malus']:['m3','moins de 60 %','malus'];
-const nextGoal=v=>v>=150?null:v>=125?150:v>=110?125:v>=100?110:100;
+const tierOf=v=>v>=160?['b3','160 % et plus','bonus']:v>=135?['b2','135 %','bonus']:v>=115?['b1','115 %','bonus']:v>=100?['ok','100 %','ok']:v>=85?['m1','moins de 100 %','malus']:v>=70?['m2','moins de 85 %','malus']:['m3','moins de 70 %','malus'];
+const nextGoal=v=>v>=160?null:v>=135?160:v>=115?135:v>=100?115:100;
 const goalTxt=v=>{const t=tierOf(v),nx=nextGoal(v);return (nx?(nx===100?'Objectif : 100 % pour éviter le malus':'Prochain bonus : '+nx+' %'):'Bonus maximum atteint')+' · '+(t[2]==='ok'?'objectif atteint, ni bonus ni malus':t[2]==='bonus'?'palier bonus '+t[1]:'pour l’instant sous 100 % (malus : '+t[1]+')')};
-const barScale=v=>Math.max(0,Math.min(150,v))/150*100;
+const barScale=v=>Math.max(0,Math.min(160,v))/160*100;
 const mkBar=(v,label,st)=>{
  const bar=h('div',{class:'wbar',role:'img','aria-label':label});
  if(st&&st.base>0){
   const pb=Math.max(0,(st.ea-st.eb)*100/st.base),pn=st.eb*100/st.base,pr=Math.max(0,st.rem*100/st.base),x0=0,x1=barScale(pb),x2=barScale(pb+pn),x3=barScale(pb+pn+pr);
   bar.append(h('i',{style:'left:0;width:'+x1+'%;background:var(--a3)',title:'Tâches du planning'}),h('i',{style:'left:'+x1+'%;width:'+(x2-x1)+'%;background:var(--a1)',title:'Tâches bonus'}),h('i',{class:'proj',style:'left:'+x2+'%;width:'+(x3-x2)+'%',title:'Reste à faire au planning'}));
  }else bar.append(h('i',{style:'left:0;width:'+barScale(v)+'%;background:var(--a3)'}));
- [60,80,110,125].forEach(m=>bar.append(h('span',{class:'wmark',style:'left:'+barScale(m)+'%'})));bar.append(h('span',{class:'wmark goal',style:'left:'+barScale(100)+'%'}));return bar};
+ [70,85,115,135].forEach(m=>bar.append(h('span',{class:'wmark',style:'left:'+barScale(m)+'%'})));bar.append(h('span',{class:'wmark goal',style:'left:'+barScale(100)+'%'}));return bar};
 const barLegend=st=>{
  if(!st||!(st.base>0))return '';
  const sw=(c,t,x)=>h('span',{style:'display:inline-flex;align-items:center;gap:5px;margin-right:12px;white-space:nowrap'},h('span',{class:x||'',style:'display:inline-block;width:12px;height:12px;border-radius:3px;background:'+c}),t);
@@ -1093,9 +1087,6 @@ const renderWeekBox=n=>{
  sec.hidden=false;
  {const k=leaveLeft(n);if(k)b.append(h('div',{class:'leave-msg',role:'alert',textContent:'⚠️ '+leaveMsg(n,k)}))}
  bilReminder(n,b);
- const fl=flameOf(n);
- b.append(h('p',{class:'flame',textContent:'🔥 '+fl+(fl>1?' jours':' jour')+' de suite sans oubli'}));
- if(!fl)b.append(h('p',{class:'day',textContent:'Fais toutes tes tâches du jour pour allumer la flamme.'}));
  if(kidWeek(n,0)){
   const st=wkStat(n,0);
   if(st.pl>0){
@@ -1117,12 +1108,18 @@ const renderBilList=()=>{
  ks.forEach(n=>{const L=bilList(n);
   b.append(h('h3',{class:'rm'},chip(n)));
   if(!L.length){b.append(h('p',{class:'empty',textContent:'Pas encore de bilan (le premier arrive après la semaine du 14 au 20 déc.).'}));return}
-  L.slice(0,12).forEach(d=>b.append(h('div',{class:'row'},
-   h('span',{class:'t',textContent:'Semaine du '+fdr(d.a,addD(d.a,6))+' : '+d.pct+' % → '+(d.pardoned?'malus annulé':d.ty==='ok'?'objectif atteint':(d.ty==='bonus'?'bonus ':'malus ')+d.label)}),
-   d.ty==='ok'||d.pardoned?'':h('span',{class:'day',textContent:(d.txt||'à définir')+' · '+fdr(d.from,d.to)}),
-   d.ty==='ok'||d.pardoned?'':(admin?h('label',{class:'opt'},h('input',{type:'checkbox',checked:!!d.done,onchange:ev=>bilToggle(d.id,ev.target.checked)}),' Appliqué'):h('span',{class:'day',textContent:d.done?'✅ appliqué':'⏳ en attente'})))))});
+  const todo=L.filter(d=>d.ty!=='ok'&&!d.pardoned&&!d.done),dn=L.filter(d=>d.ty!=='ok'&&!d.pardoned&&d.done);
+  if(!todo.length)b.append(h('p',{class:'empty',textContent:'Rien à appliquer pour le moment.'}));
+  todo.slice(0,12).forEach(d=>b.append(h('div',{class:'row'},
+   h('span',{class:'t',textContent:'Semaine du '+fdr(d.a,addD(d.a,6))+' : '+d.pct+' % → '+(d.ty==='bonus'?'bonus ':'malus ')+d.label}),
+   h('span',{class:'day',textContent:(d.txt||'à définir')+' · '+fdr(d.from,d.to)}),
+   admin?h('label',{class:'opt'},h('input',{type:'checkbox',onchange:ev=>bilToggle(d.id,ev.target.checked)}),' Appliqué'):h('span',{class:'day',textContent:'⏳ en attente'}))));
+  if(admin&&dn.length)b.append(h('details',{style:'margin:4px 0 0 8px'},h('summary',{class:'day',style:'cursor:pointer',textContent:'Déjà appliqués ('+dn.length+') : pour décocher en cas d’erreur'}),...dn.slice(0,12).map(d=>h('div',{class:'row'},
+   h('span',{class:'t',textContent:fdr(d.a,addD(d.a,6))+' : '+(d.ty==='bonus'?'bonus ':'malus ')+d.label}),
+   h('label',{class:'opt'},h('input',{type:'checkbox',checked:true,onchange:ev=>bilToggle(d.id,ev.target.checked)}),' Appliqué')))));
+ });
 };
-const LADDER=[['b3',150,'🎁 Bonus 3 · 150 %'],['b2',125,'🎁 Bonus 2 · 125 %'],['b1',110,'🎁 Bonus 1 · 110 %'],['ok',100,'✅ Objectif · 100 %'],['m1',80,'⚠️ Malus 1 · sous 100 %'],['m2',60,'⚠️ Malus 2 · sous 80 %'],['m3',0,'⚠️ Malus 3 · sous 60 %']];
+const LADDER=[['b3',160,'🎁 Bonus 3 · 160 %'],['b2',135,'🎁 Bonus 2 · 135 %'],['b1',115,'🎁 Bonus 1 · 115 %'],['ok',100,'✅ Objectif · 100 %'],['m1',85,'⚠️ Malus 1 · sous 100 %'],['m2',70,'⚠️ Malus 2 · sous 85 %'],['m3',0,'⚠️ Malus 3 · sous 70 %']];
 const ladder=(n,st)=>{
  const cur=tierOf(st.pct)[0],box=h('div',{class:'ladder'});
  LADDER.forEach(([key,thr,lab])=>{
@@ -1136,7 +1133,7 @@ const renderKids=()=>{renderBilList();renderRefus();
  const b=$('chKidsBody'),ks=peopleNames().filter(isKid);b.textContent='';
  $('chKids').hidden=!ks.length;
  ks.forEach(n=>{const st=kidWeek(n,0)?wkStat(n,0):null,bl=bilanOf(n);
-  b.append(h('div',{class:'row'},chip(n),h('span',{class:'t',textContent:'🔥 '+flameOf(n)+' j'}),
+  b.append(h('div',{class:'row'},chip(n),
    h('span',{class:'day',textContent:st&&st.pl>0?'cette semaine '+st.pct+' %':'semaine sans enfants'}),
    bl?h('span',{class:'day',textContent:'dernier bilan '+bl.pct+' % → '+(bl.pardoned?'malus annulé':bl.tier[2]==='ok'?'objectif atteint':(bl.tier[2]==='bonus'?'bonus ':'malus ')+bl.tier[1])}):''));
   if(st&&st.pl>0){const d=h('details',{open:true,style:'margin:0 0 12px 8px'},h('summary',{style:'cursor:pointer',textContent:'Avancement : '+st.ea+' / '+st.base+' pts ('+st.pct+' %)'}),mkBar(st.pct,n+' : '+st.pct+' % de l’objectif',st),barLegend(st),ladder(n,st));b.append(d)}
@@ -1151,13 +1148,13 @@ const renderRewards=()=>{
  ks.forEach(q=>{
   const r=rewOf(q.name);
   const f=(key,lab)=>{const inp=h('input',{type:'text',value:r[key]||'',placeholder:'à définir','aria-label':lab+' pour '+q.name,style:'width:100%',onchange:ev=>wrap(()=>{const cur=rewOf(q.name);const d={...cur,kind:'reward',person:q.name,[key]:ev.target.value.trim()};S.rewards[q.name]=d;return col('config').doc('reward_'+slug(q.name)).set(d)})});return h('label',{class:'opt',style:'display:block'},lab,inp)};
-  b.append(h('fieldset',{},h('legend',{},chip(q.name)),f('b3','🎁 Bonus 3 : 150 % et plus'),f('b2','🎁 Bonus 2 : 125 % à 149 %'),f('b1','🎁 Bonus 1 : 110 % à 124 %'),h('p',{class:'day',textContent:'100 % à 109 % : objectif atteint, ni bonus ni malus.'}),f('m1','⚠️ Malus 1 : 80 % à 99 %'),f('m2','⚠️ Malus 2 : 60 % à 79 %'),f('m3','⚠️ Malus 3 : moins de 60 %')));
+  b.append(h('fieldset',{},h('legend',{},chip(q.name)),f('b3','🎁 Bonus 3 : 160 % et plus'),f('b2','🎁 Bonus 2 : 135 % à 159 %'),f('b1','🎁 Bonus 1 : 115 % à 134 %'),h('p',{class:'day',textContent:'100 % à 114 % : objectif atteint, ni bonus ni malus.'}),f('m1','⚠️ Malus 1 : 85 % à 99 %'),f('m2','⚠️ Malus 2 : 70 % à 84 %'),f('m3','⚠️ Malus 3 : moins de 70 %')));
  });
 };
 const renderChores=()=>{
  renderChoresList();
  const b=$('choresBody');b.textContent='';
- ensurePlan();OCC=S.chores.length?occs().map(x=>{const w=!x.tg&&S.swaps[x.k];return w&&w.to?{...x,who:w.to,orig:x.who,swap:w}:x}):[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();renderHist();setTimeout(saveStreaks,0);setTimeout(saveBilans,0);
+ ensurePlan();OCC=S.chores.length?occs().map(x=>{const w=!x.tg&&S.swaps[x.k];return w&&w.to?{...x,who:w.to,orig:x.who,swap:w}:x}):[];renderPerson();renderChallenge();renderBonus();renderLate();renderGKids();renderSugg();renderAbs();renderCtrl();renderHist();setTimeout(saveBilans,0);
  if(!S.chores.length){b.append(h('p',{class:'empty',textContent:admin?'Aucune tâche pour le moment. Ajoute la première ci-dessous.':'Aucune tâche pour le moment.'}));return}
  const O=OCC.filter(x=>x.d===T).filter((x,i,a)=>!x.tg||a.findIndex(y=>y.k===x.k)===i);if(!O.length&&S.chores.length)b.append(h('p',{class:'empty',textContent:'Aucune tâche prévue aujourd’hui.'}));
  const sm=S.people.filter(p=>presentOn(p,T)&&capOf(p,T)>0).map(p=>p.name+' '+(LOAD[p.name+'|'+todayKey]||0)+'/'+capOf(p,T));
@@ -1485,6 +1482,17 @@ const renderChallenge=()=>{
     ...vals.map(v=>h('td',{class:v>0&&v===mx?'lead':'',textContent:String(v)})),
     h('td',{textContent:String(tot)}));
   }))));
+ const ksB=peopleNames().filter(isKid),B=Object.values(S.bilans).filter(d=>ksB.includes(d.person)),wks=[...new Set(B.map(d=>d.a))].sort().reverse().slice(0,8);
+ if(ksB.length){
+  const TL={b3:'Bonus 3',b2:'Bonus 2',b1:'Bonus 1',ok:'Objectif',m1:'Malus 1',m2:'Malus 2',m3:'Malus 3'};
+  const cell=(n,w)=>{const d=B.find(x=>x.person===n&&x.a===w);if(!d)return h('td',{class:'tnone',textContent:'–'});
+   return h('td',{class:'tier t-'+d.tier},h('b',{textContent:(d.pardoned?'Malus annulé':TL[d.tier]||d.label)}),h('br'),h('span',{class:'day',textContent:d.pct+' %'+(d.ty!=='ok'&&!d.pardoned?(d.done?' · ✅':' · ⏳'):'')}))};
+  hb.append(h('table',{style:'margin-top:14px'},
+   h('caption',{class:'day',textContent:'Paliers atteints par semaine (✅ récompense ou malus appliqué, ⏳ en attente)'}),
+   h('thead',{},h('tr',{},h('th',{scope:'col',textContent:'Semaine du'}),...ksB.map(n=>h('th',{scope:'col'},h('i',{class:'dot',style:'--pc:'+color(n)}),' '+n)))),
+   h('tbody',{},...(wks.length?wks.map(w=>h('tr',{},h('th',{scope:'row',textContent:fd(w)}),...ksB.map(n=>cell(n,w)))):[h('tr',{},h('td',{colspan:ksB.length+1,class:'day',textContent:'Pas encore de bilan.'}))]))),
+   h('p',{class:'day',style:'margin:6px 0 0'},'Couleurs : ',...['b1','b2','b3','ok','m1','m2','m3'].map(k=>h('span',{class:'tier t-'+k,style:'padding:1px 8px;border-radius:6px;margin-right:6px;display:inline-block',textContent:TL[k]}))));
+ }
 };
 renderChores();renderShop();renderEvents();renderPeople();renderForm();renderTabs();
 const err=()=>{banner.hidden=false;banner.textContent='Impossible de charger les données pour le moment.'};
