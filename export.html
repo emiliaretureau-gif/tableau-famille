@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Export des données</title>
+<style>body{font:16px system-ui;max-width:640px;margin:2em auto;padding:0 1em}button{font-size:1em;padding:.6em 1.2em}pre{background:#eee;padding:1em;white-space:pre-wrap}</style></head><body>
+<h1>Export des données du tableau</h1>
+<p>Télécharge une copie de toutes les données (tâches, faits, absences, réglages, bilans…) dans un fichier <code>export-tableau.json</code>. Rien n’est modifié ni supprimé.</p>
+<p><button id="go">Télécharger l’export</button></p><pre id="log"></pre>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const log=m=>{document.getElementById('log').textContent+=m+'\n'};
+document.getElementById('go').onclick=async()=>{
+ try{
+  firebase.initializeApp(APP_CONFIG.firebase);await firebase.auth().signInAnonymously();const db=firebase.firestore();
+  const out={},names=['chores','people','config','meals','events','shopping','done','suivi','score_day','score_month'];
+  for(const c of names){const s=await db.collection(c).get();out[c]={};s.docs.forEach(d=>{out[c][d.id]=d.data()});log('✔ '+c+' : '+s.size)}
+  const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='export-tableau.json';document.body.append(a);a.click();
+  log('\nFichier téléchargé : export-tableau.json. Envoie-le moi dans la conversation.');
+ }catch(e){log('ERREUR : '+e.message)}
+};
+</script></body></html>
